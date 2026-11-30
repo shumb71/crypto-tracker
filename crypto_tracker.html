@@ -171,7 +171,7 @@ tr:last-child td { border-bottom: none; }
     <h1>Crypto Portfolio Tracker</h1>
     <div class="header-right">
       <div class="sync-bar" id="syncBar"><span class="live-dot"></span>Conectando...</div>
-      <span style="font-size:11px;color:#aaa;font-weight:500;letter-spacing:0.03em;">v2.10</span>
+      <span style="font-size:11px;color:#aaa;font-weight:500;letter-spacing:0.03em;">v2.11</span>
       <button class="drive-btn" id="driveBtn" onclick="handleDriveAuth()">
         <i class="ti ti-brand-google-drive"></i>
         <span id="driveBtnText">Conectar Drive</span>
@@ -265,6 +265,31 @@ tr:last-child td { border-bottom: none; }
         <button class="primary" onclick="runSim()"><i class="ti ti-calculator"></i> Simular</button>
       </div>
       <div id="simResult"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Simulador de compra / promediar</div>
+      <div class="row" style="align-items:flex-end;">
+        <div><div class="small muted">Divisa</div><select id="bsSym" onchange="loadBuySim()"></select></div>
+        <div><div class="small muted">Cantidad que tengo</div><input type="number" id="bsQ0" step="any" style="width:150px;" oninput="runBuySim()" /></div>
+        <div><div class="small muted">Precio medio actual (USDT)</div><input type="number" id="bsP0" step="any" style="width:170px;" oninput="runBuySim()" /></div>
+      </div>
+      <div class="row" style="align-items:flex-end;">
+        <div><div class="small muted">Precio de compra (USDT)</div><input type="number" id="bsPrice" step="any" style="width:170px;" oninput="runBuySim()" /></div>
+        <button class="sp-btn" onclick="bsUseLive()" style="height:34px;"><i class="ti ti-refresh"></i> Precio actual</button>
+        <div><div class="small muted">Qué quiero calcular</div>
+          <select id="bsMode" onchange="runBuySim()" style="width:230px;">
+            <option value="qty">Si compro X, ¿qué medio me queda?</option>
+            <option value="target">Quiero un medio, ¿cuánto compro?</option>
+          </select></div>
+        <div id="bsQtyWrap"><div class="small muted">Cantidad a comprar</div><input type="number" id="bsQty" step="any" style="width:150px;" oninput="runBuySim()" /></div>
+        <div id="bsTargetWrap" style="display:none;"><div class="small muted">Precio medio objetivo (USDT)</div><input type="number" id="bsTarget" step="any" style="width:170px;" oninput="runBuySim()" /></div>
+      </div>
+      <div class="row" style="align-items:center;">
+        <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;"><input type="checkbox" id="bsFeeOn" onchange="runBuySim()" style="height:auto;"> Incluir comisión de compra</label>
+        <input type="number" id="bsFee" value="0.1" step="any" min="0" style="width:80px;" oninput="runBuySim()" /> <span class="small muted">%</span>
+      </div>
+      <div id="bsResult"></div>
     </div>
   </div>
 
@@ -397,7 +422,7 @@ function showSection(id, btn) {
   document.getElementById(id).classList.add('active');
   btn.classList.add('active');
   if (id === 'portfolio') renderPortfolio();
-  if (id === 'simulador') populateSimSelect();
+  if (id === 'simulador') { populateSimSelect(); populateBuySelect(); }
   if (id === 'historial') renderHistory();
   if (id === 'libro') renderLibro();
   if (id === 'conceptos') renderConceptos();
@@ -1544,6 +1569,125 @@ function runSim() {
     <div style="text-align:right;margin-top:12px;">
       <button class="success" onclick="confirmSell('${sym}',${qtyToSell},${sellPrice},${pnl},${costBasis})"><i class="ti ti-check"></i> Registrar esta venta</button>
     </div>`;
+}
+
+// ===== Simulador de compra / promediar =====
+let lastBuySim = null;
+
+function populateBuySelect() {
+  const port = getPortfolio();
+  const active = Object.entries(port).filter(([s,d]) => d.totalQty > 0.000001);
+  const sel = document.getElementById('bsSym');
+  const cur = sel.value;
+  sel.innerHTML = active.length
+    ? active.map(([s]) => `<option value="${s}" ${s===cur?'selected':''}>${s}</option>`).join('')
+    : '<option value="">Sin posiciones</option>';
+  loadBuySim();
+}
+
+function loadBuySim() {
+  const sym = document.getElementById('bsSym').value;
+  const data = sym ? getPortfolio()[sym] : null;
+  if (data && data.totalQty > 0.000001) {
+    document.getElementById('bsQ0').value = Number(data.totalQty.toFixed(8));
+    document.getElementById('bsP0').value = Number((data.totalCost / data.totalQty).toPrecision(8));
+  } else {
+    document.getElementById('bsQ0').value = '';
+    document.getElementById('bsP0').value = '';
+  }
+  document.getElementById('bsPrice').value = prices[sym]?.price || '';
+  runBuySim();
+}
+
+function bsUseLive() {
+  const sym = document.getElementById('bsSym').value;
+  const live = prices[sym]?.price;
+  if (!live) { showBsMsg('No hay precio en vivo para ' + (sym || 'esta divisa') + '.'); return; }
+  document.getElementById('bsPrice').value = live;
+  runBuySim();
+}
+
+function showBsMsg(msg) {
+  lastBuySim = null;
+  document.getElementById('bsResult').innerHTML = '<div class="muted small" style="margin-top:10px;">' + msg + '</div>';
+}
+
+function runBuySim() {
+  const sym  = document.getElementById('bsSym').value;
+  const mode = document.getElementById('bsMode').value;
+  document.getElementById('bsQtyWrap').style.display    = mode === 'qty' ? '' : 'none';
+  document.getElementById('bsTargetWrap').style.display = mode === 'target' ? '' : 'none';
+  const q0 = parseFloat(document.getElementById('bsQ0').value);
+  const p0 = parseFloat(document.getElementById('bsP0').value);
+  const p  = parseFloat(document.getElementById('bsPrice').value);
+  const feeOn = document.getElementById('bsFeeOn').checked;
+  let feePct = parseFloat(document.getElementById('bsFee').value);
+  if (isNaN(feePct) || feePct < 0) feePct = 0;
+  const k  = feeOn ? 1 + feePct / 100 : 1;
+  if (!sym) return showBsMsg('No tienes posiciones abiertas.');
+  if (isNaN(q0) || q0 < 0 || isNaN(p0) || p0 <= 0) return showBsMsg('Revisa la cantidad que tienes y el precio medio actual.');
+  if (isNaN(p) || p <= 0) return showBsMsg('Introduce un precio de compra válido.');
+  const pe = p * k;  // precio efectivo con comisión
+
+  let q;
+  if (mode === 'qty') {
+    q = parseFloat(document.getElementById('bsQty').value);
+    if (isNaN(q) || q <= 0) return showBsMsg('Introduce la cantidad que quieres comprar.');
+  } else {
+    const T = parseFloat(document.getElementById('bsTarget').value);
+    if (isNaN(T) || T <= 0) return showBsMsg('Introduce el precio medio que quieres conseguir.');
+    const lo = Math.min(pe, p0), hi = Math.max(pe, p0);
+    if (!(T > lo && T < hi)) {
+      return showBsMsg('Ese medio es imposible comprando a ' + fmtPrice(pe) + ' USDT' + (feeOn ? ' (con comisión)' : '') +
+        ': el objetivo tiene que quedar entre ' + fmtPrice(lo) + ' y ' + fmtPrice(hi) + '.');
+    }
+    q = q0 * (p0 - T) / (T - pe);
+  }
+
+  const costeCompra = q * pe;
+  const newQty  = q0 + q;
+  const newCost = q0 * p0 + costeCompra;
+  const newAvg  = newCost / newQty;
+  const diff    = newAvg - p0;
+  const diffPct = (diff / p0) * 100;
+  const cls     = diff <= 0 ? 'green' : 'red';
+  const comision = feeOn ? q * p * (feePct / 100) : 0;
+
+  lastBuySim = { sym, qty: q, price: pe, rawPrice: p, feeOn, feePct };
+  document.getElementById('bsResult').innerHTML = `
+    <div class="sim-result-box">
+      <div class="sim-row"><span>${mode === 'target' ? '<b>Cantidad que tienes que comprar</b>' : 'Cantidad a comprar'}</span><span>${mode === 'target' ? '<b>' + fmt(q,6) + ' ' + sym + '</b>' : fmt(q,6) + ' ' + sym}</span></div>
+      <div class="sim-row"><span>Precio de compra</span><span>${fmtPrice(p)} USDT</span></div>
+      ${feeOn ? `<div class="sim-row"><span>Comisión (${fmt(feePct,3)} %)</span><span>${fmt(comision,2)} USDT</span></div>` : ''}
+      <div class="sim-row"><span>Coste total de la compra</span><span>${fmt(costeCompra,2)} USDT</span></div>
+      <div class="sim-row"><span>Cantidad total después</span><span>${fmt(newQty,6)} ${sym}</span></div>
+      <div class="sim-row"><span>Precio medio antes</span><span>${fmtPrice(p0)} USDT</span></div>
+      <div class="sim-row"><span class="${cls}">Precio medio nuevo</span><span class="${cls}">${fmtPrice(newAvg)} USDT (${diff>=0?'+':''}${fmt(diffPct,2)}%)</span></div>
+    </div>
+    <div style="text-align:right;margin-top:12px;">
+      <button class="success" onclick="registerBuySim()"><i class="ti ti-check"></i> Registrar esta compra</button>
+    </div>`;
+}
+
+function registerBuySim() {
+  if (!lastBuySim) return;
+  const { sym, qty, price, rawPrice, feeOn, feePct } = lastBuySim;
+  const d = new Date();
+  const today = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  const total = qty * price;
+  saldoUSDT -= total;
+  recordSaldo('USDT', 'Compra ' + sym);
+  const notes = feeOn ? `Desde simulador. Precio ${fmtPrice(rawPrice)} + comisión ${fmt(feePct,3)} %` : 'Desde simulador';
+  operations.push({ id: Date.now(), type: 'buy', sym, qty, price, date: today, notes, cuenta: 'USDT' });
+  operations.sort((a,b) => a.date.localeCompare(b.date));
+  renderOpsTable();
+  refreshAll();
+  scheduleSave();
+  lastBuySim = null;
+  populateBuySelect();
+  document.getElementById('bsQty').value = '';
+  document.getElementById('bsTarget').value = '';
+  document.getElementById('bsResult').innerHTML = '<div class="small green" style="margin-top:10px;"><i class="ti ti-check"></i> Compra registrada y descontada de la cuenta USDT. Ya está en el Portfolio.</div>';
 }
 
 function confirmSell(sym, qty, price, pnl, costBasis) {
