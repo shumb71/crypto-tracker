@@ -162,6 +162,12 @@ tr:last-child td { border-bottom: none; }
 .sg-num { font-weight:600; font-size:12px; }
 .sg-datos { display:flex; flex-wrap:wrap; gap:6px 14px; font-size:12px; background:#f8f9fa; border-radius:8px; padding:8px 12px; }
 .sg-chk { width:16px; height:16px; cursor:pointer; margin-top:2px; }
+.an-btn { width:100%; padding:10px; font-size:14px; font-weight:600; }
+.an-btn:disabled { opacity:0.6; cursor:wait; }
+.an-coin { background:#fff; border:1px solid #e5e7eb; border-radius:12px; padding:10px 12px; margin-bottom:8px; cursor:pointer; }
+.an-coin.sel { border-color:#6366f1; box-shadow:0 0 0 2px rgba(99,102,241,0.15); }
+.an-luces { display:grid; grid-template-columns:repeat(5,1fr); gap:4px; margin:6px 0; text-align:center; }
+.an-luces .sg-pill { display:block; padding:3px 0; }
 @media (max-width:560px) { .sg-big { font-size:20px; } .sg-ico { width:22px; } }
 </style>
 </head>
@@ -171,7 +177,7 @@ tr:last-child td { border-bottom: none; }
     <h1>Crypto Portfolio Tracker</h1>
     <div class="header-right">
       <div class="sync-bar" id="syncBar"><span class="live-dot"></span>Conectando...</div>
-      <span style="font-size:11px;color:#aaa;font-weight:500;letter-spacing:0.03em;">v2.11</span>
+      <span style="font-size:11px;color:#aaa;font-weight:500;letter-spacing:0.03em;">v2.12</span>
       <button class="drive-btn" id="driveBtn" onclick="handleDriveAuth()">
         <i class="ti ti-brand-google-drive"></i>
         <span id="driveBtnText">Conectar Drive</span>
@@ -304,6 +310,13 @@ tr:last-child td { border-bottom: none; }
   </div>
 
   <div id="senales" class="section">
+    <div class="card">
+      <div class="card-title" style="margin-bottom:6px;">Análisis al momento (todas tus monedas)</div>
+      <button class="sp-btn an-btn" id="anBtn" onclick="anAnalizar()"><i class="ti ti-player-play"></i> Analizar ahora</button>
+      <div class="small muted" id="anEstado" style="margin-top:6px;"></div>
+      <div class="small muted" style="margin-top:4px;">15m, 30m, 1h, 4h y diario, calculados ahora con velas ya cerradas y el mismo motor que el bot. El resumen pesa sobre todo 4h y diario; 15m y 30m tienen mucho ruido y no se probaron en el backtest. No es una recomendación de compra o venta.</div>
+    </div>
+    <div id="anContenido"></div>
     <div class="card">
       <div class="row" style="justify-content:space-between;margin-bottom:0;">
         <div class="card-title" style="margin-bottom:0;">Señales del bot (BTC, ETH…)</div>
@@ -2611,11 +2624,11 @@ function sgCardEscenarios(a) {
   return sgCard('Qué lo confirmaría o lo anularía', '', filas);
 }
 
-function sgCardEstrategia(a) {
+function sgCardEstrategia(a, claveBase) {
   const st = a.estrategia;
   if (!st) return sgCard('Tu estrategia (guía TradingLatino)', '', '<div class="muted small">Hacen falta unas 130 velas en esta temporalidad para evaluarla.</div>');
   const z = st.zona || {};
-  const kb = sgSym + '|' + sgTf;
+  const kb = claveBase || sgSym + '|' + sgTf;
   const dato = (k, v) => `<span class="sg-dato"><span class="muted">${k}</span> ${sgEsc(v)}</span>`;
   const cab = [
     dato('Precio en el rango:', 'parte ' + z.nombre + ' (' + sgNum(100 * z.pos, 0) + ' %)'),
@@ -2670,6 +2683,182 @@ function sgDetalleHtml() {
     return h + '<div class="card muted small">El bot todavía no ha publicado los datos con explicaciones. Se actualizan solos en el próximo ciclo (unos 15 minutos); también puedes lanzarlo a mano en GitHub → Actions → «Señales cripto» → Run workflow.</div>';
   }
   return h + sgCardNota(a) + sgCardTendencia(a) + sgCardEscenarios(a) + sgCardEstrategia(a) + sgGlosario();
+}
+
+// ===================== ANÁLISIS AL MOMENTO (v2.12) =====================
+// Baja velas de Binance y las pasa por signals/engine.py y estrategia.py (los del bot),
+// ejecutados en el navegador con Pyodide dentro de un worker. No toca los datos de la app.
+const AN_PYODIDE = 'https://cdn.jsdelivr.net/pyodide/v0.28.3/full/';
+const AN_RAW = 'https://raw.githubusercontent.com/shumb71/crypto-tracker/main/signals/';
+const AN_TFS = [['15m', '15m'], ['30m', '30m'], ['1h', '1h'], ['4h', '4h'], ['1d', 'D']];
+const AN_PESOS = { '15m': 0.05, '30m': 0.10, '1h': 0.15, '4h': 0.35, '1d': 0.35 };
+const AN_SIN_PAR = ['USDT', 'EUR'];
+let anRes = {}, anSym = null, anTf = '4h', anBusy = false, anHora = null, anFallos = [], anWorker = null, anMsg = '';
+
+const AN_WORKER = `
+let py = null;
+async function preparar(base, fuentes) {
+  importScripts(base + 'pyodide.js');
+  py = await loadPyodide({ indexURL: base });
+  for (const n in fuentes) py.FS.writeFile(n, fuentes[n]);
+  py.runPython([
+    'import json, sys',
+    'sys.path.insert(0, ".")',
+    'import engine, estrategia',
+    'def analizar(txt, pesos):',
+    '    por_tf = {}',
+    '    for tf, c in json.loads(txt).items():',
+    '        por_tf[tf] = estrategia.completar(engine.analizar_tf(c), c, tf)',
+    '    g = engine.combinar(por_tf, json.loads(pesos))',
+    '    return json.dumps({"tf": por_tf, "global": g})'
+  ].join('\\n'));
+}
+onmessage = async e => {
+  const m = e.data;
+  try {
+    if (m.tipo === 'preparar') { await preparar(m.base, m.fuentes); postMessage({ id: m.id, ok: true }); return; }
+    const f = py.globals.get('analizar');
+    const r = f(m.velas, m.pesos);
+    f.destroy();
+    postMessage({ id: m.id, ok: true, r: r });
+  } catch (err) { postMessage({ id: m.id, ok: false, error: String(err && err.message || err) }); }
+};`;
+
+let anSeq = 0;
+function anPedir(msg) {
+  return new Promise((resolve, reject) => {
+    const id = ++anSeq, w = anWorker;
+    const fin = () => { clearTimeout(t); w.removeEventListener('message', on); w.removeEventListener('error', err); };
+    const on = e => { if (e.data.id !== id) return; fin(); e.data.ok ? resolve(e.data.r) : reject(new Error(e.data.error)); };
+    const err = () => { fin(); reject(new Error('el motor no ha podido arrancar')); };
+    const t = setTimeout(() => { fin(); reject(new Error('el motor tarda demasiado')); }, 90000);
+    w.addEventListener('message', on); w.addEventListener('error', err);
+    w.postMessage(Object.assign({ id: id }, msg));
+  });
+}
+
+async function anFuente(nombre) {
+  for (const url of ['signals/' + nombre, AN_RAW + nombre]) {
+    try {
+      const r = await fetch(url, { cache: 'no-cache' });
+      if (r.ok) return await r.text();
+    } catch (e) { /* probamos la siguiente */ }
+  }
+  throw new Error('no se pudo leer ' + nombre);
+}
+
+async function anPrepararMotor() {
+  if (anWorker) return;
+  const fuentes = { 'engine.py': await anFuente('engine.py'), 'estrategia.py': await anFuente('estrategia.py') };
+  anWorker = new Worker(URL.createObjectURL(new Blob([AN_WORKER], { type: 'text/javascript' })));
+  try { await anPedir({ tipo: 'preparar', base: AN_PYODIDE, fuentes: fuentes }); }
+  catch (e) { anWorker.terminate(); anWorker = null; throw e; }
+}
+
+// Velas cerradas en el formato del motor, más el último precio (vela en curso incluida)
+async function anVelas(sym, tf) {
+  const r = await fetch(`https://api.binance.com/api/v3/klines?symbol=${encodeURIComponent(sym)}USDT&interval=${tf}&limit=500`);
+  if (!r.ok) throw new Error(r.status === 400 ? 'no cotiza en Binance contra USDT' : 'Binance HTTP ' + r.status);
+  const filas = await r.json(), ahora = Date.now();
+  const k = { t: [], o: [], h: [], l: [], c: [], v: [] };
+  filas.filter(f => f[6] < ahora).forEach(f => {
+    k.t.push(f[0]); k.o.push(+f[1]); k.h.push(+f[2]); k.l.push(+f[3]); k.c.push(+f[4]); k.v.push(+f[5]);
+  });
+  return { k: k, precio: filas.length ? +filas[filas.length - 1][4] : null };
+}
+
+async function anAnalizar() {
+  if (anBusy) return;
+  anBusy = true; anRes = {}; anFallos = []; anHora = null;
+  const lista = symbols.filter(s => !AN_SIN_PAR.includes(s));
+  if (!lista.includes(anSym)) anSym = null;
+  try {
+    anMsg = 'Preparando el motor (la primera vez tarda unos segundos)…'; anRender();
+    await anPrepararMotor();
+    for (let i = 0; i < lista.length; i++) {
+      const sym = lista[i];
+      anMsg = `Analizando ${sym} (${i + 1}/${lista.length})…`; anRender();
+      try {
+        const datos = await Promise.all(AN_TFS.map(t => anVelas(sym, t[0])));
+        const velas = {};
+        AN_TFS.forEach((t, j) => { velas[t[0]] = datos[j].k; });
+        const r = JSON.parse(await anPedir({ tipo: 'analizar', velas: JSON.stringify(velas), pesos: JSON.stringify(AN_PESOS) }));
+        if (!r.global) throw new Error('sin velas suficientes');
+        r.precio = datos[0].precio;
+        anRes[sym] = r;
+      } catch (e) { anFallos.push(sym + ': ' + ((e && e.message) || e)); }
+    }
+    anHora = new Date();
+    anMsg = '';
+  } catch (e) {
+    anMsg = 'No se pudo analizar: ' + ((e && e.message) || e);
+  }
+  anBusy = false;
+  anRender();
+}
+
+function anLado(x) { return x >= 0.2 ? 1 : x <= -0.2 ? -1 : 0; }
+
+// Frase resumen: fondo = 4h y diario; corto plazo = 15m, 30m y 1h
+function anFrase(r) {
+  const s = tf => r.tf[tf] ? r.tf[tf].score : null;
+  const h4 = s('4h'), d = s('1d');
+  const cortos = ['15m', '30m', '1h'].map(s).filter(x => x !== null);
+  if (h4 === null || d === null || !cortos.length) return 'Faltan velas en alguna temporalidad: lectura incompleta.';
+  const c = anLado(cortos.reduce((a, b) => a + b, 0) / cortos.length), a4 = anLado(h4), ad = anLado(d);
+  let fondo, lado = 0;
+  if (a4 === ad && a4 !== 0) { lado = a4; fondo = a4 > 0 ? 'Fondo alcista' : 'Fondo bajista'; }
+  else if (a4 * ad < 0) fondo = `Diario ${ad > 0 ? 'alcista' : 'bajista'} y 4h ${a4 > 0 ? 'alcista' : 'bajista'}: se contradicen`;
+  else if (ad !== 0) fondo = `Diario ${ad > 0 ? 'alcista' : 'bajista'}, 4h sin definir`;
+  else if (a4 !== 0) fondo = `4h ${a4 > 0 ? 'alcista' : 'bajista'}, diario sin definir`;
+  else fondo = 'Sin dirección clara en 4h ni diario';
+  let corto;
+  if (c === 0) corto = 'el corto plazo está indeciso';
+  else if (lado === 0) corto = `el corto plazo tira ${c > 0 ? 'arriba' : 'abajo'}`;
+  else if (c === lado) corto = 'el corto plazo acompaña';
+  else corto = lado > 0 ? 'corrigiendo a corto plazo' : 'rebotando a corto plazo';
+  return fondo + '; ' + corto + '.';
+}
+
+function anPick(sym) { anSym = anSym === sym ? null : sym; anRender(); }
+function anSetTf(tf) { anTf = tf; anRender(); }
+
+function anDetalle(sym) {
+  const r = anRes[sym], a = r.tf[anTf];
+  const tabs = AN_TFS.map(t => `<button class="sp-btn ${t[0] === anTf ? 'active' : ''}" onclick="anSetTf('${t[0]}')">${t[1]}</button>`).join('');
+  let h = `<div class="row" style="margin:4px 0 10px;">${tabs}</div>`;
+  if (!a) return h + '<div class="card muted small">Sin velas suficientes en esta temporalidad.</div>';
+  const z = a.estrategia && a.estrategia.zona;
+  if (z) {
+    h += sgCard('Niveles a vigilar', '', `<div class="sg-datos">
+      <span><span class="muted">Soporte (mín. ${z.ventana} velas):</span> ${sgPrecio(z.rango[0])}</span>
+      <span><span class="muted">Resistencia (máx.):</span> ${sgPrecio(z.rango[1])}</span>
+      <span><span class="muted">EMA 55:</span> ${sgPrecio(a.ema55)}</span>
+      ${z.poc ? `<span><span class="muted">POC aprox.:</span> ${sgPrecio(z.poc)}</span>` : ''}</div>`);
+  }
+  return h + sgCardNota(a) + sgCardTendencia(a) + sgCardEscenarios(a) + sgCardEstrategia(a, sym + '|' + anTf);
+}
+
+function anRender() {
+  const box = document.getElementById('anContenido'), est = document.getElementById('anEstado'), btn = document.getElementById('anBtn');
+  if (!box) return;
+  btn.disabled = anBusy;
+  const fallos = anFallos.length ? `<br><span class="red">Sin analizar: ${sgEsc(anFallos.join(' · '))}</span>` : '';
+  est.innerHTML = sgEsc(anMsg || (anHora ? 'Analizado a las ' + anHora.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) + ' · toca una moneda para ver los porqués' : '')) + fallos;
+  box.innerHTML = Object.keys(anRes)
+    .sort((a, b) => anRes[b].global.score - anRes[a].global.score)
+    .map(sym => {
+      const r = anRes[sym];
+      const luces = AN_TFS.map(t => {
+        const a = r.tf[t[0]];
+        return a ? `<span class="sg-pill ${sgClase(a.score)}" title="${sgEsc(sgEstadoTxt(a.tendencia))}">${t[1]} ${sgNum(a.nota)}</span>`
+          : `<span class="sg-pill sg-n">${t[1]} –</span>`;
+      }).join('');
+      return `<div class="an-coin ${sym === anSym ? 'sel' : ''}" onclick="anPick('${sgEsc(sym)}')">
+        <div class="row" style="justify-content:space-between;margin:0;"><b>${sgEsc(sym)}</b><span class="muted small">${sgPrecio(r.precio)} $</span></div>
+        <div class="an-luces">${luces}</div>
+        <div class="small">${sgEsc(anFrase(r))}</div></div>` + (sym === anSym ? anDetalle(sym) : '');
+    }).join('');
 }
 
 // Aviso de renovación del token de GitHub que usa cron-job.org (caduca el 10/11/2027)
