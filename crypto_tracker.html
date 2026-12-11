@@ -6,7 +6,7 @@
   <meta http-equiv="Expires" content="0">
   <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Crypto Portfolio Tracker</title>
+<title>Crypto Portfolio Tracker v2.13.0-beta.1</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -177,13 +177,25 @@ tr:last-child td { border-bottom: none; }
     <h1>Crypto Portfolio Tracker</h1>
     <div class="header-right">
       <div class="sync-bar" id="syncBar"><span class="live-dot"></span>Conectando...</div>
-      <span style="font-size:11px;color:#aaa;font-weight:500;letter-spacing:0.03em;">v2.12</span>
+      <span style="font-size:11px;color:#aaa;font-weight:500;letter-spacing:0.03em;">v2.13.0-beta.1</span>
       <button class="drive-btn" id="driveBtn" onclick="handleDriveAuth()">
         <i class="ti ti-brand-google-drive"></i>
         <span id="driveBtnText">Conectar Drive</span>
       </button>
     </div>
   </div>
+
+  <details class="card">
+    <summary>Copias del historial</summary>
+    <div class="row" style="margin-top:12px">
+      <button type="button" onclick="exportBackup()">Descargar copia</button>
+      <label>Revisar copia <input id="backupFile" type="file" accept=".json,application/json" onchange="reviewBackup(this)"></label>
+      <button id="openBackup" type="button" hidden onclick="openBackupWorkspace()">Abrir copia aislada</button>
+    </div>
+    <p id="backupStatus" role="status"></p>
+    <a id="exitBackup" href="" hidden>Volver al historial principal</a>
+  </details>
+  <p id="storageStatus" role="status" style="margin-bottom:12px" hidden></p>
 
   <nav class="nav">
     <button class="nav-btn active" onclick="showSection('precios',this)"><i class="ti ti-chart-line"></i> Precios</button>
@@ -380,6 +392,25 @@ let accessToken = null;
 let driveFileId = null;
 let saveTimer = null;
 let tokenClient = null;
+const backupWorkspace = new URLSearchParams(location.search).get('historial') === 'copia';
+const storageKey = backupWorkspace ? 'crypto_tracker_v2_backup_workspace' : 'crypto_tracker_v2';
+let storageProtected = false;
+let reviewedBackup = null;
+let driveReady = false;
+let driveBaseline = null;
+let driveSaveInProgress = false;
+let driveSaveQueued = false;
+let driveWarning = '';
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[char]);
+}
+
+function validSymbol(value) {
+  return typeof value === 'string' && /^[A-Z0-9]{1,30}$/.test(value);
+}
 
 function showToast(msg, duration=2800) {
   const t = document.getElementById('toast');
@@ -521,7 +552,7 @@ function updateSyncBar() {
   const driveStatus = accessToken
     ? (lastSaved ? `Drive: ${lastSaved}` : 'Drive conectado')
     : 'Sin Drive (local)';
-  document.getElementById('syncBar').innerHTML = `<span class="live-dot"></span>Precios: ${now} | ${driveStatus}`;
+  document.getElementById('syncBar').innerHTML = `<span class="live-dot"></span>Precios: ${now} | ${escapeHtml(driveWarning || driveStatus)}`;
 }
 
 function renderTickers() {
@@ -547,7 +578,8 @@ function renderSymChips() {
 
 function addSymbol() {
   const val = document.getElementById('newSym').value.trim().toUpperCase();
-  if (!val || symbols.includes(val)) return;
+  if (!validSymbol(val)) { showToast('Usa entre 1 y 30 letras o números para el símbolo.'); return; }
+  if (symbols.includes(val)) return;
   symbols.push(val);
   document.getElementById('newSym').value = '';
   fetchPrices();
@@ -598,7 +630,7 @@ function addOperation() {
   const date   = document.getElementById('opDate').value;
   const notes  = document.getElementById('opNotes').value.trim();
   const cuenta = document.getElementById('opCuenta').value;
-  if (!sym || isNaN(qty) || qty <= 0 || isNaN(price) || price <= 0 || !date) {
+  if (!sym || !Number.isFinite(qty) || qty <= 0 || !Number.isFinite(price) || price <= 0 || !date) {
     document.getElementById('opMsg').textContent = 'Completa todos los campos correctamente.';
     return;
   }
@@ -678,7 +710,7 @@ function editOpPrice(id) {
   const newPrice = prompt(`Nuevo precio (actual: ${op.price}):`, op.price);
   if (newPrice === null) return;
   const p = parseFloat(newPrice);
-  if (isNaN(p) || p <= 0) { alert('Precio no válido.'); return; }
+  if (!Number.isFinite(p) || p <= 0) { alert('Precio no válido.'); return; }
   op.price = p;
   renderOpsTable();
   refreshAll();
@@ -750,7 +782,7 @@ function renderOpsTable() {
       <td style="cursor:pointer;" onclick="editOpPrice(${o.id})" title="Click para editar">${fmtPrice(o.price)} <i class="ti ti-pencil" style="font-size:10px;color:#aaa"></i></td>
       <td>${fmt(o.qty*o.price,2)} USDT</td>
       <td>${o.date}</td>
-      <td style="min-width:140px;"><input type="text" value="${(o.notes||'').replace(/"/g,'&quot;')}" placeholder="—" style="width:100%;font-size:12px;background:transparent;border:none;border-bottom:1px solid var(--border);padding:2px 4px;" onchange="editOpNotes(${o.id},this.value)" /></td>
+      <td style="min-width:140px;"><input type="text" value="${escapeHtml(o.notes || '')}" placeholder="—" style="width:100%;font-size:12px;background:transparent;border:none;border-bottom:1px solid var(--border);padding:2px 4px;" onchange="editOpNotes(${o.id},this.value)" /></td>
       <td><button class="danger" onclick="deleteOp(${o.id})" style="height:28px;padding:0 8px;font-size:11px;"><i class="ti ti-trash"></i></button></td>
     </tr>
   `).join('');
@@ -1044,7 +1076,7 @@ function editSaldo(moneda) {
   const val = prompt(`Saldo actual de la cuenta ${moneda}:`, cur.toFixed(2));
   if (val === null) return;
   const n = parseFloat(val);
-  if (isNaN(n)) return;
+  if (!Number.isFinite(n)) return;
   if (moneda === 'USDT') saldoUSDT = n;
   else saldoEUR = n;
   recordSaldo(moneda, 'Ajuste manual');
@@ -1112,7 +1144,7 @@ function openSaldoChart(moneda) {
     const cls = p.delta === null ? 'muted' : (p.delta >= 0 ? 'green' : 'red');
     return `<tr>
       <td style="white-space:nowrap;">${fmtFechaHora(p.t)}</td>
-      <td>${p.m || '—'}</td>
+      <td>${escapeHtml(p.m || '—')}</td>
       <td class="${cls}" style="white-space:nowrap;">${p.delta === null ? '—' : (p.delta >= 0 ? '+' : '') + fmt(p.delta, 2)}</td>
       <td style="white-space:nowrap;font-weight:500;">${fmt(p.v, 2)} ${moneda}</td>
     </tr>`;
@@ -1148,7 +1180,7 @@ function saldoChartHover(ev, moneda) {
     if (c) { c.setAttribute('r', i === best ? 5.5 : 3.5); c.setAttribute('fill', i === best ? '#6366f1' : '#fff'); }
   });
   const p = saldoChartPts[best];
-  tip.innerHTML = `${fmtFechaHora(p.t)}<br><strong>${fmt(p.v, 2)} ${moneda}</strong><br>${p.m || ''}`;
+  tip.innerHTML = `${fmtFechaHora(p.t)}<br><strong>${fmt(p.v, 2)} ${moneda}</strong><br>${escapeHtml(p.m || '')}`;
   tip.style.display = 'block';
   const px = p.x / scale, py = p.y / scale;
   const tw = tip.offsetWidth, th = tip.offsetHeight;
@@ -1336,7 +1368,7 @@ function renderPortfolio() {
             <td style="color:#dc2626;text-decoration:line-through;">${fmtPrice(b.price)}</td>
             <td style="color:#dc2626;text-decoration:line-through;">${fmt(b.qty*b.price,2)} USDT</td>
             <td>${b.saldadoQty > 0.000001 ? `<span class="badge-liquidado">Liquidado</span> <span class="${pnlCls}" style="font-weight:600;">${totalPnl>=0?'+':''}${fmt(totalPnl,2)} USDT</span>` : ''}${resetBadge}${sellDates?' <span style="color:#aaa;font-size:11px;">· '+sellDates+'</span>':''}</td>
-            <td style="color:#aaa;font-size:12px;">${b.notes||'—'}</td>
+            <td style="color:#aaa;font-size:12px;">${escapeHtml(b.notes || '—')}</td>
           </tr>`;
         } else if (isParcial) {
           const tp = curPrice ? (curPrice - b.price) * b.remaining : null;
@@ -1348,7 +1380,7 @@ function renderPortfolio() {
             <td style="cursor:pointer;" onclick="editOpPrice(${b.id})" title="Click para editar">${fmtPrice(b.price)} <i class="ti ti-pencil" style="font-size:10px;color:#aaa"></i></td>
             <td>${fmt(b.remaining*b.price,2)} USDT</td>
             <td><span class="badge-parcial">Parcial</span>${resetBadge} <span class="${tc}">${tp!==null?(tp>=0?'+':'')+fmt(tp,2)+' USDT':'—'}</span></td>
-            <td style="font-size:12px;color:#888;">${b.notes||'—'}</td>
+            <td style="font-size:12px;color:#888;">${escapeHtml(b.notes || '—')}</td>
           </tr>`;
         } else {
           const tp = curPrice ? (curPrice - b.price) * b.qty : null;
@@ -1360,7 +1392,7 @@ function renderPortfolio() {
             <td style="cursor:pointer;" onclick="editOpPrice(${b.id})" title="Click para editar">${fmtPrice(b.price)} <i class="ti ti-pencil" style="font-size:10px;color:#aaa"></i></td>
             <td>${fmt(b.qty*b.price,2)} USDT</td>
             <td class="${tc}">${tp!==null?(tp>=0?'+':'')+fmt(tp,2)+' USDT':'—'}</td>
-            <td style="font-size:12px;color:#888;">${b.notes||'—'}</td>
+            <td style="font-size:12px;color:#888;">${escapeHtml(b.notes || '—')}</td>
           </tr>`;
         }
       });
@@ -1639,7 +1671,7 @@ function runBuySim() {
   const k  = feeOn ? 1 + feePct / 100 : 1;
   if (!sym) return showBsMsg('No tienes posiciones abiertas.');
   if (isNaN(q0) || q0 < 0 || isNaN(p0) || p0 <= 0) return showBsMsg('Revisa la cantidad que tienes y el precio medio actual.');
-  if (isNaN(p) || p <= 0) return showBsMsg('Introduce un precio de compra válido.');
+  if (!Number.isFinite(p) || p <= 0) return showBsMsg('Introduce un precio de compra válido.');
   const pe = p * k;  // precio efectivo con comisión
 
   let q;
@@ -1790,9 +1822,11 @@ function renderHistory() {
 
 /* === GOOGLE DRIVE === */
 function handleDriveAuth() {
+  if (backupWorkspace || storageProtected) return;
   if (accessToken) {
     if (confirm('¿Desconectar Google Drive?')) {
       accessToken = null; driveFileId = null;
+      driveReady = false; driveBaseline = null; driveWarning = '';
       document.getElementById('driveBtn').className = 'drive-btn';
       document.getElementById('driveBtnText').textContent = 'Conectar Drive';
       showToast('Drive desconectado');
@@ -1816,135 +1850,313 @@ function handleDriveAuth() {
   tokenClient.requestAccessToken({ prompt: '' });
 }
 
+async function driveJson(response) {
+  if (!response.ok) throw new Error('Drive HTTP ' + response.status);
+  return response.json();
+}
+
 async function findOrCreateFolder() {
   const res = await fetch(
-    `https://www.googleapis.com/drive/v3/files?q=name='${DRIVE_FOLDER_NAME}' and mimeType='application/vnd.google-apps.folder' and trashed=false&fields=files(id)`,
+    `https://www.googleapis.com/drive/v3/files?q=name='${DRIVE_FOLDER_NAME}' and mimeType='application/vnd.google-apps.folder' and trashed=false&fields=nextPageToken,files(id)`,
     { headers: { Authorization: `Bearer ${accessToken}` } }
   );
-  const data = await res.json();
+  const data = await driveJson(res);
+  if (data.nextPageToken || (data.files || []).length > 1) throw new Error('Hay duplicados en Drive.');
   if (data.files && data.files.length > 0) return data.files[0].id;
   const create = await fetch('https://www.googleapis.com/drive/v3/files', {
     method: 'POST',
     headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ name: DRIVE_FOLDER_NAME, mimeType: 'application/vnd.google-apps.folder' })
   });
-  const folder = await create.json();
+  const folder = await driveJson(create);
   return folder.id;
 }
 
 async function findOrCreateFile() {
   const folderId = await findOrCreateFolder();
   const res = await fetch(
-    `https://www.googleapis.com/drive/v3/files?q=name='${DRIVE_FILE_NAME}' and '${folderId}' in parents and trashed=false&fields=files(id)`,
+    `https://www.googleapis.com/drive/v3/files?q=name='${DRIVE_FILE_NAME}' and '${folderId}' in parents and trashed=false&fields=nextPageToken,files(id)`,
     { headers: { Authorization: `Bearer ${accessToken}` } }
   );
-  const data = await res.json();
+  const data = await driveJson(res);
+  if (data.nextPageToken || (data.files || []).length > 1) throw new Error('Hay duplicados en Drive.');
   if (data.files && data.files.length > 0) { driveFileId = data.files[0].id; return driveFileId; }
   const create = await fetch('https://www.googleapis.com/drive/v3/files', {
     method: 'POST',
     headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ name: DRIVE_FILE_NAME, parents: [folderId] })
   });
-  const created = await create.json();
+  const created = await driveJson(create);
   driveFileId = created.id;
   return driveFileId;
 }
 
+const historyFields = {
+  operations: [], saleHistory: [], symbols: ['BTC','ETH','SOL','BNB','XRP','ADA','DOGE'],
+  lastSaved: null, futuresOps: [], futuresSaldo: 0, portfolioMatches: {},
+  portfolioExcluded: {}, saldoUSDT: 0, saldoEUR: 0, saldoHistory: {}, portfolioResets: {}
+};
+
+function snapshot() {
+  return { operations, saleHistory, symbols, lastSaved, futuresOps, futuresSaldo,
+    portfolioMatches, portfolioExcluded, saldoUSDT, saldoEUR, saldoHistory, portfolioResets };
+}
+
+function validHistory(data) {
+  const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+  const optionalText = value => value == null || typeof value === 'string';
+  const id = value => Number.isSafeInteger(value) && value > 0;
+  const date = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
+  const number = Number.isFinite;
+  const rows = (value, predicate) => Array.isArray(value) && value.every(predicate);
+  const groups = (value, validKey, predicate) => object(value) &&
+    Object.entries(value).every(([key, list]) => validKey(key) && rows(list, predicate));
+  const link = row => object(row) && id(row.buyId) && number(row.qty);
+  if (!object(data) || !Array.isArray(data.operations)) throw new Error('Formato de historial desconocido.');
+  const d = { ...structuredClone(historyFields), ...data };
+  const valid = rows(d.operations, o => object(o) && id(o.id) && validSymbol(o.sym) &&
+      ['buy','sell'].includes(o.type) && number(o.qty) && number(o.price) && date(o.date) &&
+      optionalText(o.notes) && (o.cuenta == null || ['EUR','USDT'].includes(o.cuenta))) &&
+    rows(d.symbols, validSymbol) && Array.isArray(d.saleHistory) && optionalText(d.lastSaved) &&
+    rows(d.futuresOps, o => object(o) && id(o.id) && typeof o.par === 'string' &&
+      /^[A-Z0-9]{1,30}-USDT$/.test(o.par) && ['long','short'].includes(o.dir) &&
+      ['abierta','cerrada'].includes(o.estado) && date(o.fecha) && optionalText(o.notas) &&
+      [o.entrada,o.cantidad,o.apal].every(number) &&
+      [o.tp,o.sl,o.pnl,o.cierre].every(v => v == null || number(v))) &&
+    [d.saldoUSDT,d.saldoEUR,d.futuresSaldo].every(number) &&
+    groups(d.portfolioMatches, key => /^[1-9]\d*$/.test(key), link) &&
+    groups(d.portfolioExcluded, validSymbol, id) &&
+    groups(d.portfolioResets, validSymbol, r => object(r) && id(r.id) &&
+      date(r.date) && number(r.qty) && rows(r.items, link)) &&
+    groups(d.saldoHistory, key => ['EUR','USDT'].includes(key), p => object(p) &&
+      number(p.t) && number(p.v) && optionalText(p.m));
+  if (!valid) throw new Error('El historial contiene campos no válidos.');
+  return d;
+}
+
+function applyHistory(data) {
+  ({ operations, saleHistory, symbols, lastSaved, futuresOps, futuresSaldo, portfolioMatches,
+    portfolioExcluded, saldoUSDT, saldoEUR, saldoHistory, portfolioResets } = data);
+  ensureSaldoBaseline();
+}
+
+function historyContent(data) {
+  const { lastSaved: ignored, ...content } = data;
+  return JSON.stringify(content);
+}
+
+function storageMessage(message) {
+  const status = document.getElementById('storageStatus');
+  status.textContent = message;
+  status.hidden = !message;
+}
+
+function driveProblem(message) {
+  driveReady = false;
+  driveWarning = message;
+  document.getElementById('driveBtnText').textContent = 'Drive en pausa';
+  updateSyncBar();
+  showToast(message);
+}
+
+async function readDriveHistory(fileId, token) {
+  const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
+    headers: { Authorization: `Bearer ${token}` }, cache: 'no-store'
+  });
+  if (!res.ok) throw new Error('Drive HTTP ' + res.status);
+  const content = await res.text();
+  return content.trim() ? validHistory(JSON.parse(content)) : null;
+}
+
 async function loadFromDrive() {
-  if (!accessToken) return;
+  if (!accessToken || backupWorkspace || storageProtected) return;
+  const token = accessToken;
+  driveReady = false;
   try {
     const fileId = await findOrCreateFile();
-    const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
-      headers: { Authorization: `Bearer ${accessToken}` }
-    });
-    if (res.status === 200) {
-      const text = await res.text();
-      if (text && text.trim().startsWith('{')) {
-        const d = JSON.parse(text);
-        if (d.operations) operations = d.operations;
-        if (d.saleHistory) saleHistory = d.saleHistory;
-        if (d.symbols) symbols = d.symbols;
-        if (d.lastSaved) lastSaved = d.lastSaved;
-        if (d.futuresOps) futuresOps = d.futuresOps;
-        if (d.futuresSaldo !== undefined) futuresSaldo = d.futuresSaldo;
-      if (d.saldoUSDT !== undefined) saldoUSDT = d.saldoUSDT;
-      if (d.saldoEUR !== undefined) saldoEUR = d.saldoEUR;
-        if (d.saldoUSDT !== undefined) saldoUSDT = d.saldoUSDT;
-        if (d.saldoEUR !== undefined) saldoEUR = d.saldoEUR;
-        if (d.portfolioMatches) portfolioMatches = d.portfolioMatches;
-        if (d.portfolioExcluded) portfolioExcluded = d.portfolioExcluded;
-        if (d.saldoHistory) saldoHistory = d.saldoHistory;
-        if (d.portfolioResets) portfolioResets = d.portfolioResets;
-        ensureSaldoBaseline();
-        renderOpsTable(); populateSymSelects(); renderSymChips(); fetchPrices();
-        refreshAll();
-        showToast('✓ Datos cargados desde Drive');
-        updateSyncBar();
-      } else {
-        showToast('Drive conectado — carpeta CryptoTracker creada en tu Drive');
-      }
+    if (!fileId) throw new Error('Falta el identificador del archivo.');
+    const remote = await readDriveHistory(fileId, token);
+    if (accessToken !== token) return;
+    const local = snapshot();
+    const localContent = historyContent(local);
+    const remoteContent = remote ? historyContent(remote) : null;
+    // The marker records the local copy last loaded or acknowledged by this Drive file.
+    const previous = localStorage.getItem(storageKey + '_drive_base_' + fileId);
+    const pristine = localContent === historyContent({
+      ...historyFields, saldoHistory: local.saldoHistory
+    }) && Object.values(local.saldoHistory).every(points =>
+      points.length <= 1 && points.every(point => point.v === 0));
+    if (!remote && previous !== null) {
+      driveProblem('El archivo de Drive está vacío. La copia local se conserva.');
+      return;
     }
-  } catch(e) { showToast('Error al leer Drive'); }
+    if (remote && remoteContent !== localContent && !pristine && previous !== localContent) {
+      driveProblem('Hay cambios locales y una copia distinta en Drive. Descarga una copia antes de conciliarlos.');
+      return;
+    }
+    if (remote && remoteContent !== localContent) {
+      // Preserve the original local entry if the storage write fails.
+      localStorage.setItem(storageKey + '_before_drive', JSON.stringify(local));
+      localStorage.setItem(storageKey, JSON.stringify(remote));
+      applyHistory(remote);
+      renderOpsTable(); populateSymSelects(); renderSymChips(); refreshAll();
+    }
+    driveBaseline = remoteContent;
+    if (remote) localStorage.setItem(storageKey + '_drive_base_' + fileId, historyContent(snapshot()));
+    driveReady = true;
+    driveWarning = '';
+    document.getElementById('driveBtnText').textContent = 'Drive conectado';
+    updateSyncBar();
+    if (!remote) await saveToDrive();
+  } catch (error) {
+    if (accessToken === token) driveProblem('No se pudo leer Drive: ' + error.message);
+  }
 }
 
 async function saveToDrive() {
-  if (!accessToken) { saveToLocal(); return; }
+  if (!accessToken || !driveReady || backupWorkspace || storageProtected) return;
+  if (driveSaveInProgress) { driveSaveQueued = true; return; }
+  driveSaveInProgress = true;
+  const token = accessToken;
+  const fileId = driveFileId;
   try {
-    const btn = document.getElementById('driveBtn');
-    btn.className = 'drive-btn saving';
     document.getElementById('driveBtnText').textContent = 'Guardando...';
-    const fileId = driveFileId || await findOrCreateFile();
-    lastSaved = new Date().toLocaleTimeString('es-ES');
-    await fetch(`https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=media`, {
+    const remote = await readDriveHistory(fileId, token);
+    if (accessToken !== token) return;
+    if ((remote ? historyContent(remote) : null) !== driveBaseline) {
+      driveProblem('Drive cambió en otro dispositivo. Copia local conservada.');
+      return;
+    }
+    const sent = snapshot();
+    const confirmedTime = new Date().toLocaleTimeString('es-ES');
+    const res = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=media`, {
       method: 'PATCH',
-      headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ operations, saleHistory, symbols, lastSaved, futuresOps, futuresSaldo, portfolioMatches, portfolioExcluded, saldoUSDT, saldoEUR, saldoHistory, portfolioResets })
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...sent, lastSaved: confirmedTime })
     });
+    if (accessToken !== token) return;
+    if (!res.ok) throw new Error('Drive HTTP ' + res.status);
+    driveBaseline = historyContent(sent);
+    localStorage.setItem(storageKey + '_drive_base_' + fileId, driveBaseline);
+    lastSaved = confirmedTime;
     saveToLocal();
-    btn.className = 'drive-btn connected';
     document.getElementById('driveBtnText').textContent = 'Drive conectado';
     updateSyncBar();
     showToast('✓ Guardado en Drive: ' + lastSaved);
-  } catch(e) {
-    showToast('Error al guardar en Drive');
-    saveToLocal();
-    document.getElementById('driveBtn').className = 'drive-btn connected';
-    document.getElementById('driveBtnText').textContent = 'Drive conectado';
+  } catch (error) {
+    if (accessToken === token) driveProblem('No se confirmó el guardado en Drive: ' + error.message);
+  } finally {
+    driveSaveInProgress = false;
+    if (driveSaveQueued) {
+      driveSaveQueued = false;
+      void saveToDrive();
+    }
   }
 }
 
 function saveToLocal() {
-  try { localStorage.setItem('crypto_tracker_v2', JSON.stringify({ operations, saleHistory, symbols, lastSaved, futuresOps, futuresSaldo, portfolioMatches, portfolioExcluded, saldoUSDT, saldoEUR, saldoHistory, portfolioResets })); } catch(e) {}
+  if (storageProtected) return false;
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(snapshot()));
+    storageMessage(backupWorkspace ? 'Copia aislada · Google Drive desactivado.' : '');
+    return true;
+  } catch {
+    storageMessage('No se pudo guardar en este navegador. Descarga una copia antes de cerrar.');
+    return false;
+  }
 }
 
 function scheduleSave() {
+  const saved = saveToLocal();
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => saveToDrive(), 1500);
+  if (saved && driveReady) saveTimer = setTimeout(saveToDrive, 1500);
 }
 
 function loadData() {
+  if (backupWorkspace) {
+    document.getElementById('driveBtn').disabled = true;
+    const back = document.getElementById('exitBackup');
+    const url = new URL(location.href);
+    url.searchParams.delete('historial');
+    back.href = url.href;
+    back.hidden = false;
+    storageMessage('Copia aislada · Google Drive desactivado.');
+  }
   try {
-    const saved = localStorage.getItem('crypto_tracker_v2');
-    if (saved) {
-      const d = JSON.parse(saved);
-      if (d.operations) operations = d.operations;
-      if (d.saleHistory) saleHistory = d.saleHistory;
-      if (d.symbols) symbols = d.symbols;
-      if (d.lastSaved) lastSaved = d.lastSaved;
-      if (d.futuresOps) futuresOps = d.futuresOps;
-      if (d.futuresSaldo !== undefined) futuresSaldo = d.futuresSaldo;
-      if (d.saldoUSDT !== undefined) saldoUSDT = d.saldoUSDT;
-      if (d.saldoEUR !== undefined) saldoEUR = d.saldoEUR;
-      if (d.portfolioMatches) portfolioMatches = d.portfolioMatches;
-      if (d.portfolioExcluded) portfolioExcluded = d.portfolioExcluded;
-      if (d.saldoHistory) saldoHistory = d.saldoHistory;
-      if (d.portfolioResets) portfolioResets = d.portfolioResets;
-    }
-  } catch(e) {}
-  ensureSaldoBaseline();
-  saveToLocal();
+    const saved = localStorage.getItem(storageKey);
+    if (saved !== null) applyHistory(validHistory(JSON.parse(saved)));
+    else ensureSaldoBaseline();
+  } catch {
+    storageProtected = true;
+    document.getElementById('driveBtn').disabled = true;
+    storageMessage('Historial ilegible. Se conserva el archivo local original y se suspenden las escrituras.');
+  }
 }
 
+async function backupDigest(payload) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(payload));
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+async function exportBackup() {
+  try {
+    const payload = storageProtected ? localStorage.getItem(storageKey) : JSON.stringify(snapshot());
+    if (payload === null) throw new Error('No hay datos accesibles en este navegador.');
+    const envelope = { format: 'crypto-tracker-backup', version: 1, createdAt: new Date().toISOString(),
+      payload, sha256: await backupDigest(payload) };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(envelope)], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'crypto-tracker-' + todayISO() + '.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch (error) {
+    showToast('No se pudo descargar la copia: ' + error.message);
+  }
+}
+
+async function reviewBackup(input) {
+  const file = input.files[0];
+  const status = document.getElementById('backupStatus');
+  const open = document.getElementById('openBackup');
+  reviewedBackup = null;
+  open.hidden = true;
+  status.textContent = '';
+  if (!file) return;
+  input.disabled = true;
+  try {
+    const raw = JSON.parse(await file.text());
+    let data = raw;
+    if (raw?.format === 'crypto-tracker-backup') {
+      if (raw.version !== 1 || typeof raw.payload !== 'string' ||
+          await backupDigest(raw.payload) !== raw.sha256) throw new Error('La integridad de la copia no coincide.');
+      data = JSON.parse(raw.payload);
+    }
+    reviewedBackup = validHistory(data);
+    const integrity = raw.format === 'crypto-tracker-backup' ? 'Integridad verificada' : 'Formato anterior sin huella';
+    status.textContent = `${integrity}. Spot: ${reviewedBackup.operations.length}. Futuros: ${reviewedBackup.futuresOps.length}. EUR: ${fmt(reviewedBackup.saldoEUR)}. USDT: ${fmt(reviewedBackup.saldoUSDT)}.`;
+    open.hidden = false;
+  } catch (error) {
+    status.textContent = 'Copia rechazada. ' + error.message;
+  } finally {
+    input.value = '';
+    input.disabled = false;
+  }
+}
+
+function openBackupWorkspace() {
+  if (!reviewedBackup) return;
+  try {
+    const key = 'crypto_tracker_v2_backup_workspace';
+    if (localStorage.getItem(key) !== null && !confirm('¿Reemplazar la copia aislada anterior?')) return;
+    localStorage.setItem(key, JSON.stringify(reviewedBackup));
+    const url = new URL(location.href);
+    url.searchParams.set('historial', 'copia');
+    location.assign(url.href);
+  } catch (error) {
+    document.getElementById('backupStatus').textContent = 'No se pudo abrir la copia: ' + error.message;
+  }
+}
 
 function toggleLibroOp(id) {
   const op = operations.find(o => o.id === id);
@@ -2256,7 +2468,7 @@ function renderFuturos() {
           <td>${o.apal}x</td>
           <td class="${cls}">${(o.pnl||0)>=0?'+':''}${fmt(o.pnl||0,2)} USDT</td>
           <td>${o.fecha}</td>
-          <td class="muted small">${o.notas||'—'}</td>
+          <td class="muted small">${escapeHtml(o.notas || '—')}</td>
         </tr>`;
       }).join('')}</tbody>
     </table></div>
@@ -2269,7 +2481,7 @@ function editFutSaldo() {
   const v = prompt('Saldo actual de tu cuenta de futuros (USDT):', futuresSaldo);
   if (v === null) return;
   const n = parseFloat(v);
-  if (isNaN(n)) return;
+  if (!Number.isFinite(n)) return;
   futuresSaldo = n;
   renderFuturos();
   scheduleSave();
@@ -2563,7 +2775,7 @@ function sgItem(it, modo, claveCheck) {
   } else if (it.manual) {
     if (claveCheck) {
       const marcada = !!sgLeerChecks()[claveCheck];
-      ico = `<input type="checkbox" class="sg-chk" ${marcada ? 'checked' : ''} onchange="sgCheck('${sgEsc(claveCheck)}', this.checked)">`;
+      ico = `<input type="checkbox" class="sg-chk" ${marcada ? 'checked' : ''} data-check="${escapeHtml(claveCheck)}" onchange="sgCheck(this.dataset.check, this.checked)">`;
     } else ico = '<i class="ti ti-hand-stop muted"></i>';
     extra += ' <span class="sg-t-gris sg-tag">lo marcas tú</span>';
   } else ico = sgIcono(it.ok);
@@ -2581,7 +2793,7 @@ function sgResumenHtml() {
       const marca = te && te.estado === 'agotandose' ? ' 🪫' : te && te.estado === 'ruptura' ? ' 💥' : '';
       return `<span class="sg-pill ${sgClase(a.score)}" title="${sgEsc(sgEstadoTxt(te))}">${t[1]} ${sgNum(a.nota)}${marca}</span>`;
     }).join('');
-    return `<div class="sg-sym ${sym === sgSym ? 'sel' : ''}" onclick="sgPick('${sgEsc(sym)}')">
+    return `<div class="sg-sym ${sym === sgSym ? 'sel' : ''}" data-symbol="${escapeHtml(sym)}" onclick="sgPick(this.dataset.symbol)">
       <div class="row" style="justify-content:space-between;margin:0;"><b>${sgEsc(sgBase(sym))}</b>
       <span class="muted small">${sgPrecio(s.precio)} $</span></div>
       <div class="sg-big ${sgClase(g.score || 0)}">${sgNum(g.nota)}<span>/10</span> <small>${sgEsc((g.etiqueta || '').toLowerCase())}</small></div>
@@ -2854,7 +3066,7 @@ function anRender() {
         return a ? `<span class="sg-pill ${sgClase(a.score)}" title="${sgEsc(sgEstadoTxt(a.tendencia))}">${t[1]} ${sgNum(a.nota)}</span>`
           : `<span class="sg-pill sg-n">${t[1]} –</span>`;
       }).join('');
-      return `<div class="an-coin ${sym === anSym ? 'sel' : ''}" onclick="anPick('${sgEsc(sym)}')">
+      return `<div class="an-coin ${sym === anSym ? 'sel' : ''}" data-symbol="${escapeHtml(sym)}" onclick="anPick(this.dataset.symbol)">
         <div class="row" style="justify-content:space-between;margin:0;"><b>${sgEsc(sym)}</b><span class="muted small">${sgPrecio(r.precio)} $</span></div>
         <div class="an-luces">${luces}</div>
         <div class="small">${sgEsc(anFrase(r))}</div></div>` + (sym === anSym ? anDetalle(sym) : '');
