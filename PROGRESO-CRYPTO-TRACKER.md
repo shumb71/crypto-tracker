@@ -20,3 +20,11 @@ La prueba visual con Chromium local quedó bloqueada porque el lanzador está in
 - Spot, lotes, movimientos y saldos de caja forman un grupo indivisible mientras no exista un libro que permita recalcular las proyecciones. Dos operaciones spot concurrentes requieren revisión explícita en esta etapa. Futuros y símbolos son grupos independientes.
 - Las revisiones repetidas de contenido idéntico se deduplican. Un padre ausente, un ciclo o dos versiones diferentes con el mismo ID detienen la conciliación. Con más de dos ramas activas o una base ambigua se requiere revisión.
 - Pasaron `node tests/history-merge.cjs` y `node tests/history-protection.cjs`. El motor aún no está conectado a la interfaz ni a Google Drive. Quedan el transporte Drive, la cola offline, la interfaz de conflicto, el aislamiento de la migración y la prueba OAuth con dos dispositivos.
+
+## Sincronización entre dispositivos · Transporte y cola
+
+- Implementado transporte Drive para crear revisiones en una carpeta designada, verificar integridad SHA-256 y leer todas las páginas. El transporte añade archivos mediante POST.
+- La cola persistente reserva y guarda el ID de Drive antes de enviar. Si se pierde el acuse, reutiliza el ID y, ante HTTP 409, verifica el archivo existente byte a byte antes de confirmar. La cola solo retira los elementos confirmados.
+- Pasaron las pruebas con Drive simulado de desconexión, reinicio, acuse perdido, respuesta 409 con contenido coincidente y distinto, paginación y datos dañados, además de las suites anteriores.
+- Pendiente integrar en la beta: carpeta y cuenta vinculadas, bloqueo entre pestañas, captura durable del cambio junto con el historial, reintento desde la interfaz, pantalla de conflictos y prueba OAuth real. La interfaz actual todavía usa la sincronización de la primera beta. No se desplegó.
+- Referencia de IDs preasignados: https://developers.google.com/workspace/drive/api/guides/manage-uploads
