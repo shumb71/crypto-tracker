@@ -28,3 +28,10 @@ La prueba visual con Chromium local quedó bloqueada porque el lanzador está in
 - Pasaron las pruebas con Drive simulado de desconexión, reinicio, acuse perdido, respuesta 409 con contenido coincidente y distinto, paginación y datos dañados, además de las suites anteriores.
 - Pendiente integrar en la beta: carpeta y cuenta vinculadas, bloqueo entre pestañas, captura durable del cambio junto con el historial, reintento desde la interfaz, pantalla de conflictos y prueba OAuth real. La interfaz actual todavía usa la sincronización de la primera beta. No se desplegó.
 - Referencia de IDs preasignados: https://developers.google.com/workspace/drive/api/guides/manage-uploads
+
+## v2.13.0-beta.2 · Interfaz de sincronización
+
+- La restauración aislada de beta.1 fue validada por el usuario en su Mac.
+- La beta.2 añade «Prueba de sincronización entre dispositivos». Usa un historial local propio y la carpeta de Drive «CryptoTracker Sync Test». Conectar carga el historial de prueba; «Sincronizar ahora» envía los cambios locales. Para evitar carpetas duplicadas, conectar primero un dispositivo y luego el segundo.
+- Si hay un conflicto, se muestran las versiones completas con sus recuentos y saldos. La selección requiere confirmación, comprueba que las revisiones siguen vigentes y crea una nueva revisión. Se conserva una copia local previa. Evitar mezclar dos cambios spot automáticamente hasta contar con el libro contable.
+- Pasaron las suites de historial, conciliación, transporte y dos dispositivos simulados. Queda la prueba real de OAuth con el origen exacto autorizado y un historial ficticio. No se despliega en producción.

@@ -6,7 +6,7 @@
   <meta http-equiv="Expires" content="0">
   <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Crypto Portfolio Tracker v2.13.0-beta.1</title>
+<title>Crypto Portfolio Tracker v2.13.0-beta.2</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -177,7 +177,7 @@ tr:last-child td { border-bottom: none; }
     <h1>Crypto Portfolio Tracker</h1>
     <div class="header-right">
       <div class="sync-bar" id="syncBar"><span class="live-dot"></span>Conectando...</div>
-      <span style="font-size:11px;color:#aaa;font-weight:500;letter-spacing:0.03em;">v2.13.0-beta.1</span>
+      <span style="font-size:11px;color:#aaa;font-weight:500;letter-spacing:0.03em;">v2.13.0-beta.2</span>
       <button class="drive-btn" id="driveBtn" onclick="handleDriveAuth()">
         <i class="ti ti-brand-google-drive"></i>
         <span id="driveBtnText">Conectar Drive</span>
@@ -194,6 +194,13 @@ tr:last-child td { border-bottom: none; }
     </div>
     <p id="backupStatus" role="status"></p>
     <a id="exitBackup" href="" hidden>Volver al historial principal</a>
+  </details>
+  <details class="card" id="journalPanel">
+    <summary>Prueba de sincronización entre dispositivos</summary>
+    <p id="journalStatus" role="status"></p>
+    <a id="journalEntry" href="?historial=sincronizacion">Abrir espacio de prueba</a>
+    <button type="button" id="journalSync" hidden onclick="syncJournal()">Sincronizar ahora</button>
+    <div id="journalConflicts"></div>
   </details>
   <p id="storageStatus" role="status" style="margin-bottom:12px" hidden></p>
 
@@ -369,6 +376,9 @@ tr:last-child td { border-bottom: none; }
 <div class="modal-bg" id="saldoModal" onclick="if(event.target===this)closeSaldoChart()"><div class="modal-box" id="saldoModalBox"></div></div>
 
 <script src="https://accounts.google.com/gsi/client" async></script>
+<script src="sync/history-merge.js"></script>
+<script src="sync/drive-journal.js"></script>
+<script src="sync/journal-workspace.js"></script>
 <script>
 const CLIENT_ID = '906920921997-8db6mc841ls32ucitrtdavglqu64j16e.apps.googleusercontent.com';
 const SCOPES = 'https://www.googleapis.com/auth/drive.file';
@@ -393,7 +403,9 @@ let driveFileId = null;
 let saveTimer = null;
 let tokenClient = null;
 const backupWorkspace = new URLSearchParams(location.search).get('historial') === 'copia';
-const storageKey = backupWorkspace ? 'crypto_tracker_v2_backup_workspace' : 'crypto_tracker_v2';
+const journalMode = new URLSearchParams(location.search).get('historial') === 'sincronizacion';
+const storageKey = journalMode ? 'crypto_tracker_v2_sync_test'
+  : backupWorkspace ? 'crypto_tracker_v2_backup_workspace' : 'crypto_tracker_v2';
 let storageProtected = false;
 let reviewedBackup = null;
 let driveReady = false;
@@ -549,7 +561,7 @@ async function fetchPrices() {
 
 function updateSyncBar() {
   const now = new Date().toLocaleTimeString('es-ES');
-  const driveStatus = accessToken
+  const driveStatus = journalMode ? 'Modo de prueba' : accessToken
     ? (lastSaved ? `Drive: ${lastSaved}` : 'Drive conectado')
     : 'Sin Drive (local)';
   document.getElementById('syncBar').innerHTML = `<span class="live-dot"></span>Precios: ${now} | ${escapeHtml(driveWarning || driveStatus)}`;
@@ -1844,7 +1856,8 @@ function handleDriveAuth() {
       document.getElementById('driveBtn').className = 'drive-btn connected';
       document.getElementById('driveBtnText').textContent = 'Drive conectado';
       showToast('✓ Google Drive conectado — cargando datos...');
-      await loadFromDrive();
+      if (journalMode) await syncJournal();
+      else await loadFromDrive();
     }
   });
   tokenClient.requestAccessToken({ prompt: '' });
@@ -1889,6 +1902,132 @@ async function findOrCreateFile() {
   const created = await driveJson(create);
   driveFileId = created.id;
   return driveFileId;
+}
+
+let journalBusy = false;
+let journalLocalVersion = null;
+
+function journalStatus(message) {
+  document.getElementById('journalStatus').textContent = message;
+}
+
+async function testJournalFolder(token) {
+  const headers = { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' };
+  const api = 'https://www.googleapis.com/drive/v3/files';
+  const query = new URLSearchParams({
+    q: "name='CryptoTracker Sync Test' and mimeType='application/vnd.google-apps.folder' and trashed=false",
+    fields: 'nextPageToken,files(id)'
+  });
+  const result = await driveJson(await fetch(api + '?' + query, { headers, cache: 'no-store' }));
+  if (accessToken !== token) throw new Error('La sesión de Drive ha cambiado.');
+  if (result.nextPageToken || result.files.length > 1) throw new Error('Hay varias carpetas de prueba con el mismo nombre.');
+  if (result.files.length === 1) return result.files[0].id;
+  if (localStorage.getItem(storageKey + '_folder')) {
+    throw new Error('La carpeta vinculada no aparece en esta cuenta de Drive.');
+  }
+  const folder = await driveJson(await fetch(api + '?fields=id', {
+    method: 'POST', headers, body: JSON.stringify({
+      name: 'CryptoTracker Sync Test', mimeType: 'application/vnd.google-apps.folder'
+    })
+  }));
+  return folder.id;
+}
+
+function showJournalConflict(result) {
+  const panel = document.getElementById('journalConflicts');
+  panel.replaceChildren();
+  const description = document.createElement('p');
+  description.textContent = 'Hay versiones que necesitan revisión. Cada opción conserva un historial completo.';
+  panel.append(description);
+  const versions = [
+    { label: 'Conservar versión local', history: result.local },
+    ...result.entries.filter(entry => result.parents.includes(entry.id)).map(entry => ({
+      label: 'Conservar versión Drive ' + entry.id.slice(0, 8), history: entry.history
+    }))
+  ];
+  for (const { label, history } of versions) {
+    const row = document.createElement('p');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.addEventListener('click', () => {
+      if (!confirm('¿Usar esta versión como historial de prueba sincronizado?')) return;
+      void syncJournal({ history, heads: result.parents, local: result.local });
+    });
+    row.append(button, ' · Spot: ' + history.operations.length + ' · Futuros: ' +
+      history.futuresOps.length + ' · EUR: ' + fmt(history.saldoEUR) + ' · USDT: ' + fmt(history.saldoUSDT));
+    panel.append(row);
+  }
+}
+
+async function syncJournal(selection) {
+  if (!journalMode || storageProtected || journalBusy) return;
+  if (!accessToken) { journalStatus('Conecta Google Drive primero.'); return; }
+  if (!navigator.locks) { journalStatus('Este navegador no admite el bloqueo entre pestañas que requiere la prueba.'); return; }
+  journalBusy = true;
+  const token = accessToken;
+  const panel = document.getElementById('journalConflicts');
+  panel.replaceChildren();
+  try {
+    await navigator.locks.request(storageKey + '_sync', async () => {
+      journalStatus('Leyendo revisiones de la carpeta de prueba…');
+      const folderId = await testJournalFolder(token);
+      const bindingKey = storageKey + '_folder';
+      const binding = localStorage.getItem(bindingKey);
+      if (binding && binding !== folderId) throw new Error('Este historial de prueba está vinculado a otra carpeta.');
+      if (accessToken !== token) throw new Error('La sesión de Drive ha cambiado.');
+      localStorage.setItem(bindingKey, folderId);
+      const transport = createDriveJournal({
+        folderId, fetch, getToken: () => accessToken === token ? token : null,
+        validateHistory: validHistory, randomId: () => crypto.randomUUID(), digest: backupDigest
+      });
+      const key = storageKey + '_' + folderId;
+      const outbox = createJournalOutbox({
+        storage: localStorage, key: key + '_outbox', transport,
+        withLock: (name, run) => navigator.locks.request(name, run)
+      });
+      const workspace = createJournalWorkspace({
+        transport, outbox, digest: backupDigest,
+        readAnchor: () => JSON.parse(localStorage.getItem(key + '_anchor')),
+        writeAnchor: anchor => localStorage.setItem(key + '_anchor', JSON.stringify(anchor))
+      });
+      await outbox.flush();
+      if (!saveToLocal()) throw new Error('El historial en pantalla no se pudo guardar. Descarga una copia.');
+      const syncLocal = validHistory(JSON.parse(journalLocalVersion));
+      const localContent = historyContent(syncLocal);
+      const pristine = localContent === historyContent({ ...historyFields, saldoHistory: syncLocal.saldoHistory }) &&
+        Object.values(syncLocal.saldoHistory).every(points => points.length <= 1 && points.every(point => point.v === 0));
+      if (selection && !same(selection.local, JSON.parse(localContent))) {
+        throw new Error('El historial local ha cambiado. Vuelve a sincronizar antes de resolverlo.');
+      }
+      const result = await workspace.sync(syncLocal, pristine, selection);
+      if (accessToken !== token) throw new Error('La sesión de Drive ha cambiado.');
+      if (result.conflicts.length) {
+        journalStatus('Conflicto pendiente. Descarga una copia si quieres conservar también tu versión local.');
+        showJournalConflict(result);
+        return;
+      }
+      const current = JSON.parse(localStorage.getItem(storageKey) || JSON.stringify(snapshot()));
+      if (!same(validHistory(current), syncLocal) || !same(snapshot(), syncLocal)) {
+        journalStatus('Hay cambios nuevos en este dispositivo. Pulsa Sincronizar ahora de nuevo.');
+        return;
+      }
+      const merged = validHistory(result.history);
+      const previousKey = key + '_before_sync';
+      localStorage.setItem(previousKey, JSON.stringify(syncLocal));
+      const mergedJson = JSON.stringify(merged);
+      localStorage.setItem(storageKey, mergedJson);
+      journalLocalVersion = mergedJson;
+      result.apply();
+      applyHistory(merged);
+      renderOpsTable(); populateSymSelects(); renderSymChips(); refreshAll();
+      journalStatus('Sincronizado con la carpeta de prueba.');
+    });
+  } catch (error) {
+    journalStatus('Sincronización pendiente. ' + error.message);
+  } finally {
+    journalBusy = false;
+  }
 }
 
 const historyFields = {
@@ -2057,7 +2196,13 @@ async function saveToDrive() {
 function saveToLocal() {
   if (storageProtected) return false;
   try {
-    localStorage.setItem(storageKey, JSON.stringify(snapshot()));
+    if (journalMode && localStorage.getItem(storageKey) !== journalLocalVersion) {
+      storageMessage('Otra pestaña cambió el historial de prueba. Descarga tus cambios antes de recargar.');
+      return false;
+    }
+    const data = JSON.stringify(snapshot());
+    localStorage.setItem(storageKey, data);
+    if (journalMode) journalLocalVersion = data;
     storageMessage(backupWorkspace ? 'Copia aislada · Google Drive desactivado.' : '');
     return true;
   } catch {
@@ -2069,10 +2214,19 @@ function saveToLocal() {
 function scheduleSave() {
   const saved = saveToLocal();
   clearTimeout(saveTimer);
+  if (saved && journalMode) journalStatus('Cambio local guardado. Pulsa Sincronizar ahora para enviarlo.');
   if (saved && driveReady) saveTimer = setTimeout(saveToDrive, 1500);
 }
 
 function loadData() {
+  if (journalMode) {
+    document.getElementById('journalPanel').open = true;
+    const entry = document.getElementById('journalEntry');
+    entry.href = location.pathname;
+    entry.textContent = 'Volver al historial principal';
+    document.getElementById('journalSync').hidden = false;
+    journalStatus('Historial de prueba separado. Conecta Drive para sincronizar.');
+  }
   if (backupWorkspace) {
     document.getElementById('driveBtn').disabled = true;
     const back = document.getElementById('exitBackup');
@@ -2084,6 +2238,7 @@ function loadData() {
   }
   try {
     const saved = localStorage.getItem(storageKey);
+    if (journalMode) journalLocalVersion = saved;
     if (saved !== null) applyHistory(validHistory(JSON.parse(saved)));
     else ensureSaldoBaseline();
   } catch {
