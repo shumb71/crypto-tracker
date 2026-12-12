@@ -1,0 +1,2581 @@
+{
+ "generado": "2026-12-12T21:00:54+00:00",
+ "fuentes": [
+  "binance"
+ ],
+ "senales": {
+  "BTCUSDT": {
+   "precio": 47813.29,
+   "global": {
+    "score": -0.385,
+    "nota": 3.1,
+    "etiqueta": "bajista",
+    "fuerte": false,
+    "lado": -1,
+    "acuerdo": 3
+   },
+   "tf": {
+    "1h": {
+     "score": 0.185,
+     "nota": 5.9,
+     "componentes": {
+      "tendencia": 0.33,
+      "estructura": 1.0,
+      "momento": -0.33,
+      "divergencia": 0.0,
+      "volumen": 0
+     },
+     "rsi": 56.9,
+     "ema55": 47521.906333032675,
+     "ema200": 48804.54550300561,
+     "atr_pct": 0.63,
+     "divergencia": null,
+     "tendencia": {
+      "estado": "sana",
+      "dir": -1,
+      "n_senales": 1,
+      "min": 2,
+      "senales": {
+       "divergencia": false,
+       "doble": false,
+       "compresion": true,
+       "adx": false
+      },
+      "divergencia": null,
+      "doble": null,
+      "ruptura": null,
+      "adx": 26.0,
+      "squeeze": 293.5859
+     },
+     "compresion": true,
+     "cierre": 47813.29,
+     "t": 1797105600000,
+     "guia": {
+      "horizonte": "8 a 12 horas",
+      "uso": "Operativa intradía y ajuste de la entrada",
+      "accion_caidas": "Buscar entradas rápidas al terminar las correcciones"
+     },
+     "porques": {
+      "resumen": "Nota 5,9/10. El bloque que más pesa ahora es «Estructura (máximos y mínimos)» (suma 0,15). Cada bloque va de −1 (todo bajista) a +1 (todo alcista) y se multiplica por su peso.",
+      "bloques": [
+       {
+        "id": "tendencia",
+        "titulo": "Tendencia de fondo",
+        "valor": 0.33,
+        "peso": 0.35,
+        "aporta": 0.115,
+        "texto": "El precio (47.813) está por encima de la EMA 55 (47.522); la EMA 55 está por debajo de la EMA 200 (48.805); la EMA 55 sube. Conclusión: las señales van mezcladas.",
+        "donde": "Pon las EMA 55 y 200 en el gráfico (la 55 es la misma de tu guía). La EMA 10 junto a la 55 se usa aparte, para ver si la tendencia se agota: mira «Estado de la tendencia»."
+       },
+       {
+        "id": "estructura",
+        "titulo": "Estructura (máximos y mínimos)",
+        "valor": 1.0,
+        "peso": 0.15,
+        "aporta": 0.15,
+        "texto": "El último máximo (48.288) es más alto que el anterior (47.067) y el último mínimo (46.407) es más alto que el anterior (45.649). Máximos y mínimos crecientes: estructura alcista.",
+        "donde": "Marca a ojo los dos últimos máximos y los dos últimos mínimos: ¿van subiendo o bajando?"
+       },
+       {
+        "id": "momento",
+        "titulo": "Momento (RSI y MACD)",
+        "valor": -0.33,
+        "peso": 0.25,
+        "aporta": -0.083,
+        "texto": "El RSI está en 56,9 (por encima de 50: manda el impulso comprador). El histograma del MACD es negativo y baja (1,21 → -7,3).",
+        "donde": "Panel del RSI (línea frente a la de 50) y panel del MACD (barras del histograma)."
+       },
+       {
+        "id": "divergencia",
+        "titulo": "Divergencias",
+        "valor": 0.0,
+        "peso": 0.15,
+        "aporta": 0.0,
+        "texto": "No hay divergencia reciente (últimas ~20 velas) entre el precio y el RSI o el Squeeze.",
+        "donde": "Compara las dos últimas crestas (o valles) del Squeeze con los dos últimos máximos (o mínimos) del precio."
+       },
+       {
+        "id": "volumen",
+        "titulo": "Volumen",
+        "valor": 0,
+        "peso": 0.1,
+        "aporta": 0.0,
+        "texto": "El volumen de las 3 últimas velas es 0,5× la media de las 20 anteriores. Volumen normal o bajo: no refuerza ni resta.",
+        "donde": "Barras de volumen bajo el gráfico: las 3 últimas frente a las 20 anteriores."
+       }
+      ]
+     },
+     "tendencia_explicada": {
+      "estado": "sana",
+      "dir": -1,
+      "n_senales": 1,
+      "min": 2,
+      "resumen": "La tendencia bajista sigue sana: solo 1 de 4 señales de agotamiento (hacen falta 2).",
+      "senales": [
+       {
+        "id": "divergencia",
+        "titulo": "Divergencia en el monitor",
+        "ok": false,
+        "texto": "No hay divergencia reciente entre el precio y el Squeeze o el RSI.",
+        "regla": "Guía §5.2",
+        "donde": "Ventana del Squeeze: compara las dos últimas crestas verdes (o valles rojos) con los máximos (o mínimos) del precio."
+       },
+       {
+        "id": "doble",
+        "titulo": "Doble techo / doble suelo",
+        "ok": false,
+        "texto": "No hay doble suelo: el precio no se ha quedado repitiendo el último extremo.",
+        "regla": "Guía §5.1 (el precio deja de hacer extremos nuevos)",
+        "donde": "Busca dos picos (o dos suelos) casi a la misma altura sin que el segundo supere al primero."
+       },
+       {
+        "id": "compresion",
+        "titulo": "Medias 10 y 55 juntándose",
+        "ok": true,
+        "texto": "La separación entre la EMA 10 y la EMA 55 es de 0,9 ATR (en lo más fuerte de la tendencia llegó a 3,2) y el precio está a 1,0 ATR de la EMA 55. Las medias se juntan y el precio se pega a la 55: la tendencia se aplana.",
+        "regla": "Guía §5.1",
+        "donde": "Línea azul (EMA 10) y línea café (EMA 55): ¿se están acercando y el precio oscila pegado a la café?"
+       },
+       {
+        "id": "adx",
+        "titulo": "ADX perdiendo fuerza",
+        "ok": false,
+        "texto": "El ADX está en 26,0 (hace 3 velas, 28,3; su pico reciente, 36,0). Está cayendo, pero el precio ya está a 2,2 ATR de su extremo: no está «intentando seguir» la tendencia, así que de momento no cuenta como señal.",
+        "regla": "Guía §5.2 y §2.3",
+        "donde": "Línea blanca del ADX: ¿apunta hacia abajo mientras el precio sigue empujando?"
+       }
+      ]
+     },
+     "escenarios": [
+      {
+       "tipo": "vigila",
+       "cuando": "El precio aguanta bajo la EMA 55 (47.522) y el ADX no gira a la baja",
+       "entonces": "La tendencia sigue sana; no hay motivo para dudar de ella."
+      },
+      {
+       "tipo": "debilita",
+       "cuando": "Aparece una divergencia en el Squeeze o el ADX empieza a caer (26,0 ahora)",
+       "entonces": "Sería la primera señal de agotamiento; con una segunda, el panel y el bot lo marcan como «agotándose»."
+      }
+     ],
+     "estrategia": {
+      "zona": {
+       "pos": 0.82,
+       "nombre": "alta",
+       "rango": [
+        45649.23,
+        48287.99
+       ],
+       "ventana": 50,
+       "dist_ema55_atr": 0.97,
+       "poc": 47523.015,
+       "dist_poc_atr": 0.97,
+       "squeeze_color": "verde claro (pierde tracción)",
+       "adx_pendiente": -1.38
+      },
+      "entrada_long": {
+       "cumple": 3,
+       "total": 4,
+       "items": [
+        {
+         "id": "precio",
+         "titulo": "Precio en la EMA 55 o en la parte baja del lateral",
+         "ok": true,
+         "texto": "El precio está a 1,0 ATR por encima de la EMA 55 (47.522) y en el 82 % del rango de las últimas 50 velas (45.649 – 48.288). Está testeando la media (entre −0,5 y +1,5 ATR).",
+         "regla": "Guía §3 · Acción del precio",
+         "donde": "Línea café (EMA 55): ¿el precio la está tocando o viene de retroceder hasta ella?"
+        },
+        {
+         "id": "squeeze",
+         "titulo": "Squeeze: valle rojo que se gira al alza",
+         "ok": false,
+         "texto": "El histograma del Squeeze pasa de 387 a 294: verde claro (pierde tracción). No es un valle que se gire al alza.",
+         "regla": "Guía §2.2 y §3",
+         "donde": "Ventana del Squeeze en modo área: busca el cambio de rojo oscuro a rojo claro (rosa)."
+        },
+        {
+         "id": "adx",
+         "titulo": "ADX con pendiente negativa",
+         "ok": true,
+         "texto": "El ADX está en 26,0 (hace 2 velas, 27,4): pendiente negativa. La caída no lleva fuerza.",
+         "regla": "Guía §2.3 y §3",
+         "donde": "Línea blanca del ADX: ¿apunta hacia abajo?"
+        },
+        {
+         "id": "poc",
+         "titulo": "Cerca del POC (aproximado)",
+         "ok": true,
+         "texto": "El POC aproximado de las últimas 100 velas está en 47.523; el precio está a 1,0 ATR por encima. Apoyado sobre el POC, que actúa de soporte. Es una aproximación calculada con las velas, no el POC de tu TradingView.",
+         "regla": "Guía §2.4 y §3",
+         "donde": "Perfil de volumen con el POC extendido a la derecha: ¿el precio está justo sobre esa línea?"
+        }
+       ]
+      },
+      "zonas_no_operables": {
+       "activas": 0,
+       "total": 3,
+       "items": [
+        {
+         "id": "media",
+         "titulo": "Parte media de un lateral",
+         "texto": "No hay lateral con el precio en el centro del rango.",
+         "activa": false,
+         "regla": "Guía §3.3",
+         "donde": "Dibuja la caja del lateral y mira si el precio está en el tercio central."
+        },
+        {
+         "id": "topado",
+         "titulo": "Topado arriba o sobreextendido sobre la EMA 55",
+         "texto": "El precio está en el 82 % del rango y a 1,0 ATR de la EMA 55: ni pegado al techo ni muy separado de la media.",
+         "activa": false,
+         "regla": "Guía §3.3",
+         "donde": "Distancia entre el precio y la línea café; ¿está tocando la resistencia?"
+        },
+        {
+         "id": "cuchillo",
+         "titulo": "Caída con ADX con pendiente positiva",
+         "texto": "El precio cae (cierra por debajo del de hace 5 velas) y el ADX baja (27,4 → 26,0). No es una caída con fuerza.",
+         "activa": false,
+         "regla": "Guía §3.3",
+         "donde": "Línea blanca del ADX mientras el precio cae: si sube, no compres."
+        }
+       ]
+      },
+      "salida": {
+       "cumple": 1,
+       "total": 3,
+       "items": [
+        {
+         "id": "alta",
+         "titulo": "Parte alta del rango o resistencia",
+         "ok": true,
+         "texto": "El precio está en el 82 % del rango de las últimas 50 velas (45.649 – 48.288). Está arriba: la guía sugiere cerrar o tomar beneficios.",
+         "regla": "Guía §3.2",
+         "donde": "Techo del lateral o resistencia previa: ¿el precio llega a ella?"
+        },
+        {
+         "id": "divergencia",
+         "titulo": "Divergencia bajista en el monitor",
+         "ok": false,
+         "texto": "No hay divergencia bajista en el Squeeze.",
+         "regla": "Guía §3.2 y §5.2",
+         "donde": "Crestas verdes del Squeeze: ¿la última es más baja que la anterior con el precio igual o más alto?"
+        },
+        {
+         "id": "volatilidad",
+         "titulo": "Pérdida de volatilidad tras un impulso",
+         "ok": false,
+         "texto": "El rango de las velas (ATR) es 64 % del de hace 20 velas y el ADX baja (27,4 → 26,0). No se da la combinación de aplanamiento y ADX cediendo tras una subida.",
+         "regla": "Guía §3.2 y §5.1",
+         "donde": "Velas cada vez más pequeñas y línea blanca del ADX girando hacia abajo."
+        },
+        {
+         "id": "breakeven",
+         "titulo": "Stop loss a breakeven",
+         "ok": null,
+         "texto": "Esto no se puede medir: es una acción tuya. Cuando la operación en long entra en positivo tras un rebote, sube el stop ligeramente por encima del precio de entrada.",
+         "regla": "Guía §3.2",
+         "manual": true
+        }
+       ]
+      },
+      "checklist": {
+       "auto_ok": 3,
+       "auto_total": 4,
+       "items": [
+        {
+         "id": "estructura",
+         "titulo": "1. Estructura: cerca de la EMA 55 o en la parte baja del rango",
+         "ok": true,
+         "texto": "Estado de la tendencia: sana. El precio está a 1,0 ATR por encima de la EMA 55 (47.522) y en el 82 % del rango de las últimas 50 velas (45.649 – 48.288). Está testeando la media (entre −0,5 y +1,5 ATR).",
+         "regla": "Guía §6.1",
+         "donde": "Línea café (EMA 55): ¿el precio la está tocando o viene de retroceder hasta ella?"
+        },
+        {
+         "id": "monitor",
+         "titulo": "2. Monitor: valle rojo que pierde fuerza",
+         "ok": false,
+         "texto": "El histograma del Squeeze pasa de 387 a 294: verde claro (pierde tracción). No es un valle que se gire al alza.",
+         "regla": "Guía §6.1",
+         "donde": "Ventana del Squeeze en modo área: busca el cambio de rojo oscuro a rojo claro (rosa)."
+        },
+        {
+         "id": "adx",
+         "titulo": "3. ADX con pendiente negativa",
+         "ok": true,
+         "texto": "El ADX está en 26,0 (hace 2 velas, 27,4): pendiente negativa. La caída no lleva fuerza.",
+         "regla": "Guía §6.1",
+         "donde": "Línea blanca del ADX: ¿apunta hacia abajo?"
+        },
+        {
+         "id": "zona",
+         "titulo": "4. No estás en zona no operable",
+         "ok": true,
+         "texto": "Ninguna de las 3 zonas de exclusión está activa.",
+         "regla": "Guía §6.1"
+        },
+        {
+         "id": "riesgo",
+         "titulo": "5. Riesgo en derivados",
+         "ok": null,
+         "texto": "Margen aislado, apalancamiento moderado (máximo 5x–10x) y stop loss puesto desde el origen. Esto lo marcas tú.",
+         "regla": "Guía §4.2 y §6.1",
+         "manual": true
+        },
+        {
+         "id": "capital",
+         "titulo": "6. Asignación de capital",
+         "ok": null,
+         "texto": "Primera entrada con un 2 %–4 % de la liquidez y reserva para promediar solo en soportes de más jerarquía. Esto lo marcas tú.",
+         "regla": "Guía §4.3 y §6.1",
+         "manual": true
+        }
+       ]
+      }
+     }
+    },
+    "4h": {
+     "score": -0.221,
+     "nota": 3.9,
+     "componentes": {
+      "tendencia": -1,
+      "estructura": 0.0,
+      "momento": 0.52,
+      "divergencia": 0.0,
+      "volumen": 0
+     },
+     "rsi": 50.6,
+     "ema55": 49122.765434604655,
+     "ema200": 58168.638067871616,
+     "atr_pct": 2.12,
+     "divergencia": null,
+     "tendencia": {
+      "estado": "sana",
+      "dir": -1,
+      "n_senales": 0,
+      "min": 2,
+      "senales": {
+       "divergencia": false,
+       "doble": false,
+       "compresion": false,
+       "adx": false
+      },
+      "divergencia": null,
+      "doble": null,
+      "ruptura": null,
+      "adx": 16.2,
+      "squeeze": -1649.0643
+     },
+     "compresion": false,
+     "cierre": 47781.7,
+     "t": 1797091200000,
+     "guia": {
+      "horizonte": "24 a 48 horas",
+      "uso": "Trading táctico (futuros con stop loss)",
+      "accion_caidas": "Esperar el retroceso a la EMA 55 con valle rojo"
+     },
+     "porques": {
+      "resumen": "Nota 3,9/10. El bloque que más pesa ahora es «Tendencia de fondo» (resta 0,35). Cada bloque va de −1 (todo bajista) a +1 (todo alcista) y se multiplica por su peso.",
+      "bloques": [
+       {
+        "id": "tendencia",
+        "titulo": "Tendencia de fondo",
+        "valor": -1,
+        "peso": 0.35,
+        "aporta": -0.35,
+        "texto": "El precio (47.782) está por debajo de la EMA 55 (49.123); la EMA 55 está por debajo de la EMA 200 (58.169); la EMA 55 baja. Conclusión: mandan los vendedores.",
+        "donde": "Pon las EMA 55 y 200 en el gráfico (la 55 es la misma de tu guía). La EMA 10 junto a la 55 se usa aparte, para ver si la tendencia se agota: mira «Estado de la tendencia»."
+       },
+       {
+        "id": "estructura",
+        "titulo": "Estructura (máximos y mínimos)",
+        "valor": 0.0,
+        "peso": 0.15,
+        "aporta": 0.0,
+        "texto": "El último máximo (51.100) es más alto que el anterior (48.767) y el último mínimo (45.649) es más bajo que el anterior (46.191). Estructura mixta: no confirma ninguna dirección.",
+        "donde": "Marca a ojo los dos últimos máximos y los dos últimos mínimos: ¿van subiendo o bajando?"
+       },
+       {
+        "id": "momento",
+        "titulo": "Momento (RSI y MACD)",
+        "valor": 0.52,
+        "peso": 0.25,
+        "aporta": 0.13,
+        "texto": "El RSI está en 50,6 (por encima de 50: manda el impulso comprador). El histograma del MACD es positivo y sube (101 → 114).",
+        "donde": "Panel del RSI (línea frente a la de 50) y panel del MACD (barras del histograma)."
+       },
+       {
+        "id": "divergencia",
+        "titulo": "Divergencias",
+        "valor": 0.0,
+        "peso": 0.15,
+        "aporta": 0.0,
+        "texto": "No hay divergencia reciente (últimas ~20 velas) entre el precio y el RSI o el Squeeze.",
+        "donde": "Compara las dos últimas crestas (o valles) del Squeeze con los dos últimos máximos (o mínimos) del precio."
+       },
+       {
+        "id": "volumen",
+        "titulo": "Volumen",
+        "valor": 0,
+        "peso": 0.1,
+        "aporta": 0.0,
+        "texto": "El volumen de las 3 últimas velas es 0,5× la media de las 20 anteriores. Volumen normal o bajo: no refuerza ni resta.",
+        "donde": "Barras de volumen bajo el gráfico: las 3 últimas frente a las 20 anteriores."
+       }
+      ]
+     },
+     "tendencia_explicada": {
+      "estado": "sana",
+      "dir": -1,
+      "n_senales": 0,
+      "min": 2,
+      "resumen": "La tendencia bajista sigue sana: solo 0 de 4 señales de agotamiento (hacen falta 2).",
+      "senales": [
+       {
+        "id": "divergencia",
+        "titulo": "Divergencia en el monitor",
+        "ok": false,
+        "texto": "No hay divergencia reciente entre el precio y el Squeeze o el RSI.",
+        "regla": "Guía §5.2",
+        "donde": "Ventana del Squeeze: compara las dos últimas crestas verdes (o valles rojos) con los máximos (o mínimos) del precio."
+       },
+       {
+        "id": "doble",
+        "titulo": "Doble techo / doble suelo",
+        "ok": false,
+        "texto": "No hay doble suelo: el precio no se ha quedado repitiendo el último extremo.",
+        "regla": "Guía §5.1 (el precio deja de hacer extremos nuevos)",
+        "donde": "Busca dos picos (o dos suelos) casi a la misma altura sin que el segundo supere al primero."
+       },
+       {
+        "id": "compresion",
+        "titulo": "Medias 10 y 55 juntándose",
+        "ok": false,
+        "texto": "La separación entre la EMA 10 y la EMA 55 es de 1,6 ATR (en lo más fuerte de la tendencia llegó a 8,9) y el precio está a 1,3 ATR de la EMA 55. Siguen separadas: la tendencia mantiene su abanico.",
+        "regla": "Guía §5.1",
+        "donde": "Línea azul (EMA 10) y línea café (EMA 55): ¿se están acercando y el precio oscila pegado a la café?"
+       },
+       {
+        "id": "adx",
+        "titulo": "ADX perdiendo fuerza",
+        "ok": false,
+        "texto": "El ADX está en 16,2 (hace 3 velas, 19,4; su pico reciente, 56,5). Está cayendo, pero el precio ya está a 2,1 ATR de su extremo: no está «intentando seguir» la tendencia, así que de momento no cuenta como señal.",
+        "regla": "Guía §5.2 y §2.3",
+        "donde": "Línea blanca del ADX: ¿apunta hacia abajo mientras el precio sigue empujando?"
+       }
+      ]
+     },
+     "escenarios": [
+      {
+       "tipo": "vigila",
+       "cuando": "El precio aguanta bajo la EMA 55 (49.123) y el ADX no gira a la baja",
+       "entonces": "La tendencia sigue sana; no hay motivo para dudar de ella."
+      },
+      {
+       "tipo": "debilita",
+       "cuando": "Aparece una divergencia en el Squeeze o el ADX empieza a caer (16,2 ahora)",
+       "entonces": "Sería la primera señal de agotamiento; con una segunda, el panel y el bot lo marcan como «agotándose»."
+      }
+     ],
+     "estrategia": {
+      "zona": {
+       "pos": 0.582,
+       "nombre": "media",
+       "rango": [
+        40832.87,
+        52762.34
+       ],
+       "ventana": 50,
+       "dist_ema55_atr": -1.32,
+       "poc": 47302.299,
+       "dist_poc_atr": 0.47,
+       "squeeze_color": "rojo claro (pierde fuerza)",
+       "adx_pendiente": -2.35
+      },
+      "entrada_long": {
+       "cumple": 3,
+       "total": 4,
+       "items": [
+        {
+         "id": "precio",
+         "titulo": "Precio en la EMA 55 o en la parte baja del lateral",
+         "ok": false,
+         "texto": "El precio está a 1,3 ATR por debajo de la EMA 55 (49.123) y en el 58 % del rango de las últimas 50 velas (40.833 – 52.762). Está lejos de la media.",
+         "regla": "Guía §3 · Acción del precio",
+         "donde": "Línea café (EMA 55): ¿el precio la está tocando o viene de retroceder hasta ella?"
+        },
+        {
+         "id": "squeeze",
+         "titulo": "Squeeze: valle rojo que se gira al alza",
+         "ok": true,
+         "texto": "El histograma del Squeeze pasa de -1,83e+03 a -1,65e+03: rojo claro (pierde fuerza). Es un valle que pierde fuerza.",
+         "regla": "Guía §2.2 y §3",
+         "donde": "Ventana del Squeeze en modo área: busca el cambio de rojo oscuro a rojo claro (rosa)."
+        },
+        {
+         "id": "adx",
+         "titulo": "ADX con pendiente negativa",
+         "ok": true,
+         "texto": "El ADX está en 16,2 (hace 2 velas, 18,5): pendiente negativa. La caída no lleva fuerza.",
+         "regla": "Guía §2.3 y §3",
+         "donde": "Línea blanca del ADX: ¿apunta hacia abajo?"
+        },
+        {
+         "id": "poc",
+         "titulo": "Cerca del POC (aproximado)",
+         "ok": true,
+         "texto": "El POC aproximado de las últimas 100 velas está en 47.302; el precio está a 0,5 ATR por encima. Apoyado sobre el POC, que actúa de soporte. Es una aproximación calculada con las velas, no el POC de tu TradingView.",
+         "regla": "Guía §2.4 y §3",
+         "donde": "Perfil de volumen con el POC extendido a la derecha: ¿el precio está justo sobre esa línea?"
+        }
+       ]
+      },
+      "zonas_no_operables": {
+       "activas": 0,
+       "total": 3,
+       "items": [
+        {
+         "id": "media",
+         "titulo": "Parte media de un lateral",
+         "texto": "No hay lateral con el precio en el centro del rango.",
+         "activa": false,
+         "regla": "Guía §3.3",
+         "donde": "Dibuja la caja del lateral y mira si el precio está en el tercio central."
+        },
+        {
+         "id": "topado",
+         "titulo": "Topado arriba o sobreextendido sobre la EMA 55",
+         "texto": "El precio está en el 58 % del rango y a -1,3 ATR de la EMA 55: ni pegado al techo ni muy separado de la media.",
+         "activa": false,
+         "regla": "Guía §3.3",
+         "donde": "Distancia entre el precio y la línea café; ¿está tocando la resistencia?"
+        },
+        {
+         "id": "cuchillo",
+         "titulo": "Caída con ADX con pendiente positiva",
+         "texto": "El precio no está cayendo y el ADX baja (18,5 → 16,2). No es una caída con fuerza.",
+         "activa": false,
+         "regla": "Guía §3.3",
+         "donde": "Línea blanca del ADX mientras el precio cae: si sube, no compres."
+        }
+       ]
+      },
+      "salida": {
+       "cumple": 0,
+       "total": 3,
+       "items": [
+        {
+         "id": "alta",
+         "titulo": "Parte alta del rango o resistencia",
+         "ok": false,
+         "texto": "El precio está en el 58 % del rango de las últimas 50 velas (40.833 – 52.762). No está en la parte alta.",
+         "regla": "Guía §3.2",
+         "donde": "Techo del lateral o resistencia previa: ¿el precio llega a ella?"
+        },
+        {
+         "id": "divergencia",
+         "titulo": "Divergencia bajista en el monitor",
+         "ok": false,
+         "texto": "No hay divergencia bajista en el Squeeze.",
+         "regla": "Guía §3.2 y §5.2",
+         "donde": "Crestas verdes del Squeeze: ¿la última es más baja que la anterior con el precio igual o más alto?"
+        },
+        {
+         "id": "volatilidad",
+         "titulo": "Pérdida de volatilidad tras un impulso",
+         "ok": false,
+         "texto": "El rango de las velas (ATR) es 67 % del de hace 20 velas y el ADX baja (18,5 → 16,2). No se da la combinación de aplanamiento y ADX cediendo tras una subida.",
+         "regla": "Guía §3.2 y §5.1",
+         "donde": "Velas cada vez más pequeñas y línea blanca del ADX girando hacia abajo."
+        },
+        {
+         "id": "breakeven",
+         "titulo": "Stop loss a breakeven",
+         "ok": null,
+         "texto": "Esto no se puede medir: es una acción tuya. Cuando la operación en long entra en positivo tras un rebote, sube el stop ligeramente por encima del precio de entrada.",
+         "regla": "Guía §3.2",
+         "manual": true
+        }
+       ]
+      },
+      "checklist": {
+       "auto_ok": 3,
+       "auto_total": 4,
+       "items": [
+        {
+         "id": "estructura",
+         "titulo": "1. Estructura: cerca de la EMA 55 o en la parte baja del rango",
+         "ok": false,
+         "texto": "Estado de la tendencia: sana. El precio está a 1,3 ATR por debajo de la EMA 55 (49.123) y en el 58 % del rango de las últimas 50 velas (40.833 – 52.762). Está lejos de la media.",
+         "regla": "Guía §6.1",
+         "donde": "Línea café (EMA 55): ¿el precio la está tocando o viene de retroceder hasta ella?"
+        },
+        {
+         "id": "monitor",
+         "titulo": "2. Monitor: valle rojo que pierde fuerza",
+         "ok": true,
+         "texto": "El histograma del Squeeze pasa de -1,83e+03 a -1,65e+03: rojo claro (pierde fuerza). Es un valle que pierde fuerza.",
+         "regla": "Guía §6.1",
+         "donde": "Ventana del Squeeze en modo área: busca el cambio de rojo oscuro a rojo claro (rosa)."
+        },
+        {
+         "id": "adx",
+         "titulo": "3. ADX con pendiente negativa",
+         "ok": true,
+         "texto": "El ADX está en 16,2 (hace 2 velas, 18,5): pendiente negativa. La caída no lleva fuerza.",
+         "regla": "Guía §6.1",
+         "donde": "Línea blanca del ADX: ¿apunta hacia abajo?"
+        },
+        {
+         "id": "zona",
+         "titulo": "4. No estás en zona no operable",
+         "ok": true,
+         "texto": "Ninguna de las 3 zonas de exclusión está activa.",
+         "regla": "Guía §6.1"
+        },
+        {
+         "id": "riesgo",
+         "titulo": "5. Riesgo en derivados",
+         "ok": null,
+         "texto": "Margen aislado, apalancamiento moderado (máximo 5x–10x) y stop loss puesto desde el origen. Esto lo marcas tú.",
+         "regla": "Guía §4.2 y §6.1",
+         "manual": true
+        },
+        {
+         "id": "capital",
+         "titulo": "6. Asignación de capital",
+         "ok": null,
+         "texto": "Primera entrada con un 2 %–4 % de la liquidez y reserva para promediar solo en soportes de más jerarquía. Esto lo marcas tú.",
+         "regla": "Guía §4.3 y §6.1",
+         "manual": true
+        }
+       ]
+      }
+     }
+    },
+    "1d": {
+     "score": -0.559,
+     "nota": 2.2,
+     "componentes": {
+      "tendencia": -1,
+      "estructura": -1.0,
+      "momento": -0.6,
+      "divergencia": 0.6,
+      "volumen": 0
+     },
+     "rsi": 30.1,
+     "ema55": 63413.94771496936,
+     "ema200": 71765.04816395334,
+     "atr_pct": 7.7,
+     "divergencia": {
+      "tipo": "alcista",
+      "rsi": false,
+      "squeeze": true,
+      "t": 1796428800000,
+      "det": {
+       "rsi": null,
+       "squeeze": {
+        "tipo": "alcista",
+        "t": 1796428800000,
+        "p": [
+         55130.0,
+         40832.87
+        ],
+        "i": [
+         -10438.161,
+         -7032.2323
+        ]
+       }
+      }
+     },
+     "tendencia": {
+      "estado": "sana",
+      "dir": -1,
+      "n_senales": 1,
+      "min": 2,
+      "senales": {
+       "divergencia": true,
+       "doble": false,
+       "compresion": false,
+       "adx": false
+      },
+      "divergencia": {
+       "tipo": "alcista",
+       "rsi": false,
+       "squeeze": true,
+       "t": 1796428800000,
+       "det": {
+        "rsi": null,
+        "squeeze": {
+         "tipo": "alcista",
+         "t": 1796428800000,
+         "p": [
+          55130.0,
+          40832.87
+         ],
+         "i": [
+          -10438.161,
+          -7032.2323
+         ]
+        }
+       }
+      },
+      "doble": null,
+      "ruptura": null,
+      "adx": 51.5,
+      "squeeze": -7315.7245
+     },
+     "compresion": false,
+     "cierre": 46962.88,
+     "t": 1796947200000,
+     "guia": {
+      "horizonte": "10 a 12 días",
+      "uso": "Trading de posición (spot o futuros)",
+      "accion_caidas": "Respetar la tendencia; apartarse si no hay patrón"
+     },
+     "porques": {
+      "resumen": "Nota 2,2/10. El bloque que más pesa ahora es «Tendencia de fondo» (resta 0,35). Cada bloque va de −1 (todo bajista) a +1 (todo alcista) y se multiplica por su peso.",
+      "bloques": [
+       {
+        "id": "tendencia",
+        "titulo": "Tendencia de fondo",
+        "valor": -1,
+        "peso": 0.35,
+        "aporta": -0.35,
+        "texto": "El precio (46.963) está por debajo de la EMA 55 (63.414); la EMA 55 está por debajo de la EMA 200 (71.765); la EMA 55 baja. Conclusión: mandan los vendedores.",
+        "donde": "Pon las EMA 55 y 200 en el gráfico (la 55 es la misma de tu guía). La EMA 10 junto a la 55 se usa aparte, para ver si la tendencia se agota: mira «Estado de la tendencia»."
+       },
+       {
+        "id": "estructura",
+        "titulo": "Estructura (máximos y mínimos)",
+        "valor": -1.0,
+        "peso": 0.15,
+        "aporta": -0.15,
+        "texto": "El último máximo (81.196) es más bajo que el anterior (81.971) y el último mínimo (40.833) es más bajo que el anterior (55.130). Máximos y mínimos decrecientes: estructura bajista.",
+        "donde": "Marca a ojo los dos últimos máximos y los dos últimos mínimos: ¿van subiendo o bajando?"
+       },
+       {
+        "id": "momento",
+        "titulo": "Momento (RSI y MACD)",
+        "valor": -0.6,
+        "peso": 0.25,
+        "aporta": -0.15,
+        "texto": "El RSI está en 30,1 (por debajo de 50: manda el impulso vendedor). El histograma del MACD es negativo y sube (-248 → -122).",
+        "donde": "Panel del RSI (línea frente a la de 50) y panel del MACD (barras del histograma)."
+       },
+       {
+        "id": "divergencia",
+        "titulo": "Divergencias",
+        "valor": 0.6,
+        "peso": 0.15,
+        "aporta": 0.09,
+        "texto": "Hay divergencia alcista (Squeeze): el precio hizo un mínimo de 40.833 (el anterior, 55.130) pero el Squeeze marcó -7,03e+03 frente a -1,04e+04: menos presión vendedora. Es una señal de que la bajada pierde fuerza.",
+        "donde": "Compara las dos últimas crestas (o valles) del Squeeze con los dos últimos máximos (o mínimos) del precio."
+       },
+       {
+        "id": "volumen",
+        "titulo": "Volumen",
+        "valor": 0,
+        "peso": 0.1,
+        "aporta": 0.0,
+        "texto": "El volumen de las 3 últimas velas es 0,8× la media de las 20 anteriores. Volumen normal o bajo: no refuerza ni resta.",
+        "donde": "Barras de volumen bajo el gráfico: las 3 últimas frente a las 20 anteriores."
+       }
+      ]
+     },
+     "tendencia_explicada": {
+      "estado": "sana",
+      "dir": -1,
+      "n_senales": 1,
+      "min": 2,
+      "resumen": "La tendencia bajista sigue sana: solo 1 de 4 señales de agotamiento (hacen falta 2).",
+      "senales": [
+       {
+        "id": "divergencia",
+        "titulo": "Divergencia en el monitor",
+        "ok": true,
+        "texto": "El precio hizo un mínimo de 40.833 (el anterior, 55.130) pero el Squeeze marcó -7,03e+03 frente a -1,04e+04: menos presión vendedora.",
+        "regla": "Guía §5.2",
+        "donde": "Ventana del Squeeze: compara las dos últimas crestas verdes (o valles rojos) con los máximos (o mínimos) del precio."
+       },
+       {
+        "id": "doble",
+        "titulo": "Doble techo / doble suelo",
+        "ok": false,
+        "texto": "No hay doble suelo: el precio no se ha quedado repitiendo el último extremo.",
+        "regla": "Guía §5.1 (el precio deja de hacer extremos nuevos)",
+        "donde": "Busca dos picos (o dos suelos) casi a la misma altura sin que el segundo supere al primero."
+       },
+       {
+        "id": "compresion",
+        "titulo": "Medias 10 y 55 juntándose",
+        "ok": false,
+        "texto": "La separación entre la EMA 10 y la EMA 55 es de 3,8 ATR (en lo más fuerte de la tendencia llegó a 3,9) y el precio está a 4,6 ATR de la EMA 55. Siguen separadas: la tendencia mantiene su abanico.",
+        "regla": "Guía §5.1",
+        "donde": "Línea azul (EMA 10) y línea café (EMA 55): ¿se están acercando y el precio oscila pegado a la café?"
+       },
+       {
+        "id": "adx",
+        "titulo": "ADX perdiendo fuerza",
+        "ok": false,
+        "texto": "El ADX está en 51,5 (hace 3 velas, 54,1; su pico reciente, 54,1). Todavía no muestra pérdida clara de fuerza.",
+        "regla": "Guía §5.2 y §2.3",
+        "donde": "Línea blanca del ADX: ¿apunta hacia abajo mientras el precio sigue empujando?"
+       }
+      ]
+     },
+     "escenarios": [
+      {
+       "tipo": "vigila",
+       "cuando": "El precio aguanta bajo la EMA 55 (63.414) y el ADX no gira a la baja",
+       "entonces": "La tendencia sigue sana; no hay motivo para dudar de ella."
+      },
+      {
+       "tipo": "debilita",
+       "cuando": "Aparece una divergencia en el Squeeze o el ADX empieza a caer (51,5 ahora)",
+       "entonces": "Sería la primera señal de agotamiento; con una segunda, el panel y el bot lo marcan como «agotándose»."
+      }
+     ],
+     "estrategia": {
+      "zona": {
+       "pos": 0.149,
+       "nombre": "baja",
+       "rango": [
+        40832.87,
+        82060.88
+       ],
+       "ventana": 50,
+       "dist_ema55_atr": -4.55,
+       "poc": 83030.408,
+       "dist_poc_atr": -9.98,
+       "squeeze_color": "rojo oscuro (acelera a la baja)",
+       "adx_pendiente": -1.59
+      },
+      "entrada_long": {
+       "cumple": 1,
+       "total": 4,
+       "items": [
+        {
+         "id": "precio",
+         "titulo": "Precio en la EMA 55 o en la parte baja del lateral",
+         "ok": false,
+         "texto": "El precio está a 4,6 ATR por debajo de la EMA 55 (63.414) y en el 15 % del rango de las últimas 50 velas (40.833 – 82.061). Está lejos de la media.",
+         "regla": "Guía §3 · Acción del precio",
+         "donde": "Línea café (EMA 55): ¿el precio la está tocando o viene de retroceder hasta ella?"
+        },
+        {
+         "id": "squeeze",
+         "titulo": "Squeeze: valle rojo que se gira al alza",
+         "ok": false,
+         "texto": "El histograma del Squeeze pasa de -7,14e+03 a -7,32e+03: rojo oscuro (acelera a la baja). No es un valle que se gire al alza.",
+         "regla": "Guía §2.2 y §3",
+         "donde": "Ventana del Squeeze en modo área: busca el cambio de rojo oscuro a rojo claro (rosa)."
+        },
+        {
+         "id": "adx",
+         "titulo": "ADX con pendiente negativa",
+         "ok": true,
+         "texto": "El ADX está en 51,5 (hace 2 velas, 53,0): pendiente negativa. La caída no lleva fuerza.",
+         "regla": "Guía §2.3 y §3",
+         "donde": "Línea blanca del ADX: ¿apunta hacia abajo?"
+        },
+        {
+         "id": "poc",
+         "titulo": "Cerca del POC (aproximado)",
+         "ok": false,
+         "texto": "El POC aproximado de las últimas 100 velas está en 83.030; el precio está a 10,0 ATR por debajo. Por debajo del POC (haría de resistencia). Es una aproximación calculada con las velas, no el POC de tu TradingView.",
+         "regla": "Guía §2.4 y §3",
+         "donde": "Perfil de volumen con el POC extendido a la derecha: ¿el precio está justo sobre esa línea?"
+        }
+       ]
+      },
+      "zonas_no_operables": {
+       "activas": 0,
+       "total": 3,
+       "items": [
+        {
+         "id": "media",
+         "titulo": "Parte media de un lateral",
+         "texto": "No hay lateral con el precio en el centro del rango.",
+         "activa": false,
+         "regla": "Guía §3.3",
+         "donde": "Dibuja la caja del lateral y mira si el precio está en el tercio central."
+        },
+        {
+         "id": "topado",
+         "titulo": "Topado arriba o sobreextendido sobre la EMA 55",
+         "texto": "El precio está en el 15 % del rango y a -4,6 ATR de la EMA 55: ni pegado al techo ni muy separado de la media.",
+         "activa": false,
+         "regla": "Guía §3.3",
+         "donde": "Distancia entre el precio y la línea café; ¿está tocando la resistencia?"
+        },
+        {
+         "id": "cuchillo",
+         "titulo": "Caída con ADX con pendiente positiva",
+         "texto": "El precio no está cayendo y el ADX baja (53,0 → 51,5). No es una caída con fuerza.",
+         "activa": false,
+         "regla": "Guía §3.3",
+         "donde": "Línea blanca del ADX mientras el precio cae: si sube, no compres."
+        }
+       ]
+      },
+      "salida": {
+       "cumple": 0,
+       "total": 3,
+       "items": [
+        {
+         "id": "alta",
+         "titulo": "Parte alta del rango o resistencia",
+         "ok": false,
+         "texto": "El precio está en el 15 % del rango de las últimas 50 velas (40.833 – 82.061). No está en la parte alta.",
+         "regla": "Guía §3.2",
+         "donde": "Techo del lateral o resistencia previa: ¿el precio llega a ella?"
+        },
+        {
+         "id": "divergencia",
+         "titulo": "Divergencia bajista en el monitor",
+         "ok": false,
+         "texto": "No hay divergencia bajista en el Squeeze.",
+         "regla": "Guía §3.2 y §5.2",
+         "donde": "Crestas verdes del Squeeze: ¿la última es más baja que la anterior con el precio igual o más alto?"
+        },
+        {
+         "id": "volatilidad",
+         "titulo": "Pérdida de volatilidad tras un impulso",
+         "ok": false,
+         "texto": "El rango de las velas (ATR) es 120 % del de hace 20 velas y el ADX baja (53,0 → 51,5). No se da la combinación de aplanamiento y ADX cediendo tras una subida.",
+         "regla": "Guía §3.2 y §5.1",
+         "donde": "Velas cada vez más pequeñas y línea blanca del ADX girando hacia abajo."
+        },
+        {
+         "id": "breakeven",
+         "titulo": "Stop loss a breakeven",
+         "ok": null,
+         "texto": "Esto no se puede medir: es una acción tuya. Cuando la operación en long entra en positivo tras un rebote, sube el stop ligeramente por encima del precio de entrada.",
+         "regla": "Guía §3.2",
+         "manual": true
+        }
+       ]
+      },
+      "checklist": {
+       "auto_ok": 2,
+       "auto_total": 4,
+       "items": [
+        {
+         "id": "estructura",
+         "titulo": "1. Estructura: cerca de la EMA 55 o en la parte baja del rango",
+         "ok": false,
+         "texto": "Estado de la tendencia: sana. El precio está a 4,6 ATR por debajo de la EMA 55 (63.414) y en el 15 % del rango de las últimas 50 velas (40.833 – 82.061). Está lejos de la media.",
+         "regla": "Guía §6.1",
+         "donde": "Línea café (EMA 55): ¿el precio la está tocando o viene de retroceder hasta ella?"
+        },
+        {
+         "id": "monitor",
+         "titulo": "2. Monitor: valle rojo que pierde fuerza",
+         "ok": false,
+         "texto": "El histograma del Squeeze pasa de -7,14e+03 a -7,32e+03: rojo oscuro (acelera a la baja). No es un valle que se gire al alza.",
+         "regla": "Guía §6.1",
+         "donde": "Ventana del Squeeze en modo área: busca el cambio de rojo oscuro a rojo claro (rosa)."
+        },
+        {
+         "id": "adx",
+         "titulo": "3. ADX con pendiente negativa",
+         "ok": true,
+         "texto": "El ADX está en 51,5 (hace 2 velas, 53,0): pendiente negativa. La caída no lleva fuerza.",
+         "regla": "Guía §6.1",
+         "donde": "Línea blanca del ADX: ¿apunta hacia abajo?"
+        },
+        {
+         "id": "zona",
+         "titulo": "4. No estás en zona no operable",
+         "ok": true,
+         "texto": "Ninguna de las 3 zonas de exclusión está activa.",
+         "regla": "Guía §6.1"
+        },
+        {
+         "id": "riesgo",
+         "titulo": "5. Riesgo en derivados",
+         "ok": null,
+         "texto": "Margen aislado, apalancamiento moderado (máximo 5x–10x) y stop loss puesto desde el origen. Esto lo marcas tú.",
+         "regla": "Guía §4.2 y §6.1",
+         "manual": true
+        },
+        {
+         "id": "capital",
+         "titulo": "6. Asignación de capital",
+         "ok": null,
+         "texto": "Primera entrada con un 2 %–4 % de la liquidez y reserva para promediar solo en soportes de más jerarquía. Esto lo marcas tú.",
+         "regla": "Guía §4.3 y §6.1",
+         "manual": true
+        }
+       ]
+      }
+     }
+    },
+    "1w": {
+     "score": -0.467,
+     "nota": 2.7,
+     "componentes": {
+      "tendencia": -0.33,
+      "estructura": 0.0,
+      "momento": -1.0,
+      "divergencia": 0.0,
+      "volumen": -1
+     },
+     "rsi": 26.3,
+     "ema55": 76014.91704328319,
+     "ema200": 69116.82976715961,
+     "atr_pct": 17.22,
+     "divergencia": null,
+     "tendencia": {
+      "estado": "sin_tendencia",
+      "dir": 0,
+      "n_senales": 0,
+      "min": 2,
+      "senales": {
+       "divergencia": false,
+       "doble": false,
+       "compresion": false,
+       "adx": false
+      },
+      "divergencia": null,
+      "doble": null,
+      "ruptura": null,
+      "adx": 28.1,
+      "squeeze": -2877.5406
+     },
+     "compresion": false,
+     "cierre": 46428.74,
+     "t": 1795996800000,
+     "guia": {
+      "horizonte": "3 a 6 meses",
+      "uso": "Inversión de medio plazo en spot",
+      "accion_caidas": "Buscar zonas de soporte para compras escalonadas"
+     },
+     "porques": {
+      "resumen": "Nota 2,7/10. El bloque que más pesa ahora es «Momento (RSI y MACD)» (resta 0,25). Cada bloque va de −1 (todo bajista) a +1 (todo alcista) y se multiplica por su peso.",
+      "bloques": [
+       {
+        "id": "tendencia",
+        "titulo": "Tendencia de fondo",
+        "valor": -0.33,
+        "peso": 0.35,
+        "aporta": -0.115,
+        "texto": "El precio (46.429) está por debajo de la EMA 55 (76.015); la EMA 55 está por encima de la EMA 200 (69.117); la EMA 55 baja. Conclusión: las señales van mezcladas.",
+        "donde": "Pon las EMA 55 y 200 en el gráfico (la 55 es la misma de tu guía). La EMA 10 junto a la 55 se usa aparte, para ver si la tendencia se agota: mira «Estado de la tendencia»."
+       },
+       {
+        "id": "estructura",
+        "titulo": "Estructura (máximos y mínimos)",
+        "valor": 0.0,
+        "peso": 0.15,
+        "aporta": 0.0,
+        "texto": "El último máximo (87.396) es más alto que el anterior (82.850) y el último mínimo (57.800) es más bajo que el anterior (60.000). Estructura mixta: no confirma ninguna dirección.",
+        "donde": "Marca a ojo los dos últimos máximos y los dos últimos mínimos: ¿van subiendo o bajando?"
+       },
+       {
+        "id": "momento",
+        "titulo": "Momento (RSI y MACD)",
+        "valor": -1.0,
+        "peso": 0.25,
+        "aporta": -0.25,
+        "texto": "El RSI está en 26,3 (sobreventa: puede estar cansado a la baja). El histograma del MACD es negativo y baja (-1,87e+03 → -3e+03).",
+        "donde": "Panel del RSI (línea frente a la de 50) y panel del MACD (barras del histograma)."
+       },
+       {
+        "id": "divergencia",
+        "titulo": "Divergencias",
+        "valor": 0.0,
+        "peso": 0.15,
+        "aporta": 0.0,
+        "texto": "No hay divergencia reciente (últimas ~20 velas) entre el precio y el RSI o el Squeeze.",
+        "donde": "Compara las dos últimas crestas (o valles) del Squeeze con los dos últimos máximos (o mínimos) del precio."
+       },
+       {
+        "id": "volumen",
+        "titulo": "Volumen",
+        "valor": -1,
+        "peso": 0.1,
+        "aporta": -0.1,
+        "texto": "El volumen de las 3 últimas velas es 2,5× la media de las 20 anteriores. Con volumen alto el movimiento bajista reciente es más fiable.",
+        "donde": "Barras de volumen bajo el gráfico: las 3 últimas frente a las 20 anteriores."
+       }
+      ]
+     },
+     "tendencia_explicada": {
+      "estado": "sin_tendencia",
+      "dir": 0,
+      "n_senales": 0,
+      "min": 2,
+      "resumen": "No hay una tendencia clara que agotar (separación máxima de las EMA 10/55 en el último tramo: 0,0 ATR; hace falta al menos 3, con ADX por encima de 25).",
+      "senales": []
+     },
+     "escenarios": [
+      {
+       "tipo": "vigila",
+       "cuando": "Se forma una tendencia: EMA 10 y 55 separadas al menos 3 ATR y ADX por encima de 25",
+       "entonces": "Entonces tendría sentido vigilar su agotamiento."
+      }
+     ],
+     "estrategia": {
+      "zona": {
+       "pos": 0.098,
+       "nombre": "baja",
+       "rango": [
+        40832.87,
+        97924.49
+       ],
+       "ventana": 50,
+       "dist_ema55_atr": -3.7,
+       "poc": 64842.271,
+       "dist_poc_atr": -2.3,
+       "squeeze_color": "rojo oscuro (acelera a la baja)",
+       "adx_pendiente": 3.21
+      },
+      "entrada_long": {
+       "cumple": 0,
+       "total": 4,
+       "items": [
+        {
+         "id": "precio",
+         "titulo": "Precio en la EMA 55 o en la parte baja del lateral",
+         "ok": false,
+         "texto": "El precio está a 3,7 ATR por debajo de la EMA 55 (76.015) y en el 10 % del rango de las últimas 50 velas (40.833 – 97.924). Está lejos de la media.",
+         "regla": "Guía §3 · Acción del precio",
+         "donde": "Línea café (EMA 55): ¿el precio la está tocando o viene de retroceder hasta ella?"
+        },
+        {
+         "id": "squeeze",
+         "titulo": "Squeeze: valle rojo que se gira al alza",
+         "ok": false,
+         "texto": "El histograma del Squeeze pasa de 2,43e+03 a -2,88e+03: rojo oscuro (acelera a la baja). No es un valle que se gire al alza.",
+         "regla": "Guía §2.2 y §3",
+         "donde": "Ventana del Squeeze en modo área: busca el cambio de rojo oscuro a rojo claro (rosa)."
+        },
+        {
+         "id": "adx",
+         "titulo": "ADX con pendiente negativa",
+         "ok": false,
+         "texto": "El ADX está en 28,1 (hace 2 velas, 24,8): pendiente positiva. El movimiento actual sí lleva fuerza.",
+         "regla": "Guía §2.3 y §3",
+         "donde": "Línea blanca del ADX: ¿apunta hacia abajo?"
+        },
+        {
+         "id": "poc",
+         "titulo": "Cerca del POC (aproximado)",
+         "ok": false,
+         "texto": "El POC aproximado de las últimas 100 velas está en 64.842; el precio está a 2,3 ATR por debajo. Por debajo del POC (haría de resistencia). Es una aproximación calculada con las velas, no el POC de tu TradingView.",
+         "regla": "Guía §2.4 y §3",
+         "donde": "Perfil de volumen con el POC extendido a la derecha: ¿el precio está justo sobre esa línea?"
+        }
+       ]
+      },
+      "zonas_no_operables": {
+       "activas": 1,
+       "total": 3,
+       "items": [
+        {
+         "id": "media",
+         "titulo": "Parte media de un lateral",
+         "texto": "No hay lateral con el precio en el centro del rango.",
+         "activa": false,
+         "regla": "Guía §3.3",
+         "donde": "Dibuja la caja del lateral y mira si el precio está en el tercio central."
+        },
+        {
+         "id": "topado",
+         "titulo": "Topado arriba o sobreextendido sobre la EMA 55",
+         "texto": "El precio está en el 10 % del rango y a -3,7 ATR de la EMA 55: ni pegado al techo ni muy separado de la media.",
+         "activa": false,
+         "regla": "Guía §3.3",
+         "donde": "Distancia entre el precio y la línea café; ¿está tocando la resistencia?"
+        },
+        {
+         "id": "cuchillo",
+         "titulo": "Caída con ADX con pendiente positiva",
+         "texto": "El precio cae (cierra por debajo del de hace 5 velas) y el ADX sube (24,8 → 28,1). Caída con fuerza confirmada: intentar comprar es «atrapar un cuchillo».",
+         "activa": true,
+         "regla": "Guía §3.3",
+         "donde": "Línea blanca del ADX mientras el precio cae: si sube, no compres."
+        }
+       ]
+      },
+      "salida": {
+       "cumple": 0,
+       "total": 3,
+       "items": [
+        {
+         "id": "alta",
+         "titulo": "Parte alta del rango o resistencia",
+         "ok": false,
+         "texto": "El precio está en el 10 % del rango de las últimas 50 velas (40.833 – 97.924). No está en la parte alta.",
+         "regla": "Guía §3.2",
+         "donde": "Techo del lateral o resistencia previa: ¿el precio llega a ella?"
+        },
+        {
+         "id": "divergencia",
+         "titulo": "Divergencia bajista en el monitor",
+         "ok": false,
+         "texto": "No hay divergencia bajista en el Squeeze.",
+         "regla": "Guía §3.2 y §5.2",
+         "donde": "Crestas verdes del Squeeze: ¿la última es más baja que la anterior con el precio igual o más alto?"
+        },
+        {
+         "id": "volatilidad",
+         "titulo": "Pérdida de volatilidad tras un impulso",
+         "ok": false,
+         "texto": "El rango de las velas (ATR) es 119 % del de hace 20 velas y el ADX sube (24,8 → 28,1). No se da la combinación de aplanamiento y ADX cediendo tras una subida.",
+         "regla": "Guía §3.2 y §5.1",
+         "donde": "Velas cada vez más pequeñas y línea blanca del ADX girando hacia abajo."
+        },
+        {
+         "id": "breakeven",
+         "titulo": "Stop loss a breakeven",
+         "ok": null,
+         "texto": "Esto no se puede medir: es una acción tuya. Cuando la operación en long entra en positivo tras un rebote, sube el stop ligeramente por encima del precio de entrada.",
+         "regla": "Guía §3.2",
+         "manual": true
+        }
+       ]
+      },
+      "checklist": {
+       "auto_ok": 0,
+       "auto_total": 4,
+       "items": [
+        {
+         "id": "estructura",
+         "titulo": "1. Estructura: cerca de la EMA 55 o en la parte baja del rango",
+         "ok": false,
+         "texto": "Estado de la tendencia: sin tendencia. El precio está a 3,7 ATR por debajo de la EMA 55 (76.015) y en el 10 % del rango de las últimas 50 velas (40.833 – 97.924). Está lejos de la media.",
+         "regla": "Guía §6.1",
+         "donde": "Línea café (EMA 55): ¿el precio la está tocando o viene de retroceder hasta ella?"
+        },
+        {
+         "id": "monitor",
+         "titulo": "2. Monitor: valle rojo que pierde fuerza",
+         "ok": false,
+         "texto": "El histograma del Squeeze pasa de 2,43e+03 a -2,88e+03: rojo oscuro (acelera a la baja). No es un valle que se gire al alza.",
+         "regla": "Guía §6.1",
+         "donde": "Ventana del Squeeze en modo área: busca el cambio de rojo oscuro a rojo claro (rosa)."
+        },
+        {
+         "id": "adx",
+         "titulo": "3. ADX con pendiente negativa",
+         "ok": false,
+         "texto": "El ADX está en 28,1 (hace 2 velas, 24,8): pendiente positiva. El movimiento actual sí lleva fuerza.",
+         "regla": "Guía §6.1",
+         "donde": "Línea blanca del ADX: ¿apunta hacia abajo?"
+        },
+        {
+         "id": "zona",
+         "titulo": "4. No estás en zona no operable",
+         "ok": false,
+         "texto": "Hay 1 zona(s) no operable(s) activa(s): caída con adx con pendiente positiva.",
+         "regla": "Guía §6.1"
+        },
+        {
+         "id": "riesgo",
+         "titulo": "5. Riesgo en derivados",
+         "ok": null,
+         "texto": "Margen aislado, apalancamiento moderado (máximo 5x–10x) y stop loss puesto desde el origen. Esto lo marcas tú.",
+         "regla": "Guía §4.2 y §6.1",
+         "manual": true
+        },
+        {
+         "id": "capital",
+         "titulo": "6. Asignación de capital",
+         "ok": null,
+         "texto": "Primera entrada con un 2 %–4 % de la liquidez y reserva para promediar solo en soportes de más jerarquía. Esto lo marcas tú.",
+         "regla": "Guía §4.3 y §6.1",
+         "manual": true
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  "ETHUSDT": {
+   "precio": 1463.12,
+   "global": {
+    "score": -0.393,
+    "nota": 3.0,
+    "etiqueta": "bajista",
+    "fuerte": false,
+    "lado": -1,
+    "acuerdo": 2
+   },
+   "tf": {
+    "1h": {
+     "score": 0.009,
+     "nota": 5.0,
+     "componentes": {
+      "tendencia": 0.33,
+      "estructura": 0.0,
+      "momento": -0.43,
+      "divergencia": 0.0,
+      "volumen": 0
+     },
+     "rsi": 52.7,
+     "ema55": 1458.7973627120693,
+     "ema200": 1478.8916256307389,
+     "atr_pct": 0.59,
+     "divergencia": null,
+     "tendencia": {
+      "estado": "lateral",
+      "dir": 0,
+      "n_senales": 0,
+      "min": 2,
+      "senales": {
+       "divergencia": false,
+       "doble": false,
+       "compresion": false,
+       "adx": false
+      },
+      "divergencia": null,
+      "doble": null,
+      "ruptura": null,
+      "adx": 16.8,
+      "squeeze": 4.2063
+     },
+     "compresion": true,
+     "cierre": 1463.12,
+     "t": 1797105600000,
+     "guia": {
+      "horizonte": "8 a 12 horas",
+      "uso": "Operativa intradía y ajuste de la entrada",
+      "accion_caidas": "Buscar entradas rápidas al terminar las correcciones"
+     },
+     "porques": {
+      "resumen": "Nota 5,0/10. El bloque que más pesa ahora es «Tendencia de fondo» (suma 0,12). Cada bloque va de −1 (todo bajista) a +1 (todo alcista) y se multiplica por su peso.",
+      "bloques": [
+       {
+        "id": "tendencia",
+        "titulo": "Tendencia de fondo",
+        "valor": 0.33,
+        "peso": 0.35,
+        "aporta": 0.115,
+        "texto": "El precio (1.463,1) está por encima de la EMA 55 (1.458,8); la EMA 55 está por debajo de la EMA 200 (1.478,9); la EMA 55 sube. Conclusión: las señales van mezcladas.",
+        "donde": "Pon las EMA 55 y 200 en el gráfico (la 55 es la misma de tu guía). La EMA 10 junto a la 55 se usa aparte, para ver si la tendencia se agota: mira «Estado de la tendencia»."
+       },
+       {
+        "id": "estructura",
+        "titulo": "Estructura (máximos y mínimos)",
+        "valor": 0.0,
+        "peso": 0.15,
+        "aporta": 0.0,
+        "texto": "El último máximo (1.479,4) es más alto que el anterior (1.467,4) y el último mínimo (1.411,8) es más bajo que el anterior (1.429,0). Estructura mixta: no confirma ninguna dirección.",
+        "donde": "Marca a ojo los dos últimos máximos y los dos últimos mínimos: ¿van subiendo o bajando?"
+       },
+       {
+        "id": "momento",
+        "titulo": "Momento (RSI y MACD)",
+        "valor": -0.43,
+        "peso": 0.25,
+        "aporta": -0.107,
+        "texto": "El RSI está en 52,7 (por encima de 50: manda el impulso comprador). El histograma del MACD es negativo y baja (-0,332 → -0,497).",
+        "donde": "Panel del RSI (línea frente a la de 50) y panel del MACD (barras del histograma)."
+       },
+       {
+        "id": "divergencia",
+        "titulo": "Divergencias",
+        "valor": 0.0,
+        "peso": 0.15,
+        "aporta": 0.0,
+        "texto": "No hay divergencia reciente (últimas ~20 velas) entre el precio y el RSI o el Squeeze.",
+        "donde": "Compara las dos últimas crestas (o valles) del Squeeze con los dos últimos máximos (o mínimos) del precio."
+       },
+       {
+        "id": "volumen",
+        "titulo": "Volumen",
+        "valor": 0,
+        "peso": 0.1,
+        "aporta": 0.0,
+        "texto": "El volumen de las 3 últimas velas es 0,7× la media de las 20 anteriores. Volumen normal o bajo: no refuerza ni resta.",
+        "donde": "Barras de volumen bajo el gráfico: las 3 últimas frente a las 20 anteriores."
+       }
+      ]
+     },
+     "tendencia_explicada": {
+      "estado": "lateral",
+      "dir": 0,
+      "n_senales": 0,
+      "min": 2,
+      "resumen": "El precio está en un lateral: ADX 16,8 (bajo 25), EMA 10 y 55 a 0,6 ATR una de otra y un rango de 3,3 ATR en 20 velas. Según la guía (§5.3), las tendencias suelen pasar por un lateral antes de girar.",
+      "senales": []
+     },
+     "escenarios": [
+      {
+       "tipo": "confirma",
+       "cuando": "Cierre por encima de 1.479,4 con una vela de al menos 12,92 de recorrido (1,5 ATR), volumen de 1,3× la media o más y la EMA 10 cruzando sobre la 55",
+       "entonces": "Ruptura alcista confirmada: la guía da por cambiada la tendencia."
+      },
+      {
+       "tipo": "confirma",
+       "cuando": "Cierre por debajo de 1.451,1 con las mismas tres condiciones",
+       "entonces": "Ruptura bajista confirmada."
+      },
+      {
+       "tipo": "vigila",
+       "cuando": "Mientras no rompa",
+       "entonces": "El centro del lateral es zona no operable según la guía: ni compra ni venta con ventaja."
+      }
+     ],
+     "estrategia": {
+      "zona": {
+       "pos": 0.758,
+       "nombre": "alta",
+       "rango": [
+        1411.77,
+        1479.5
+       ],
+       "ventana": 50,
+       "dist_ema55_atr": 0.5,
+       "poc": 1464.9507,
+       "dist_poc_atr": -0.21,
+       "squeeze_color": "verde claro (pierde tracción)",
+       "adx_pendiente": -2.04
+      },
+      "entrada_long": {
+       "cumple": 3,
+       "total": 4,
+       "items": [
+        {
+         "id": "precio",
+         "titulo": "Precio en la EMA 55 o en la parte baja del lateral",
+         "ok": true,
+         "texto": "El precio está a 0,5 ATR por encima de la EMA 55 (1.458,8) y en el 76 % del rango de las últimas 50 velas (1.411,8 – 1.479,5). Está testeando la media (entre −0,5 y +1,5 ATR).",
+         "regla": "Guía §3 · Acción del precio",
+         "donde": "Línea café (EMA 55): ¿el precio la está tocando o viene de retroceder hasta ella?"
+        },
+        {
+         "id": "squeeze",
+         "titulo": "Squeeze: valle rojo que se gira al alza",
+         "ok": false,
+         "texto": "El histograma del Squeeze pasa de 6,92 a 4,21: verde claro (pierde tracción). No es un valle que se gire al alza.",
+         "regla": "Guía §2.2 y §3",
+         "donde": "Ventana del Squeeze en modo área: busca el cambio de rojo oscuro a rojo claro (rosa)."
+        },
+        {
+         "id": "adx",
+         "titulo": "ADX con pendiente negativa",
+         "ok": true,
+         "texto": "El ADX está en 16,8 (hace 2 velas, 18,9): pendiente negativa. La caída no lleva fuerza.",
+         "regla": "Guía §2.3 y §3",
+         "donde": "Línea blanca del ADX: ¿apunta hacia abajo?"
+        },
+        {
+         "id": "poc",
+         "titulo": "Cerca del POC (aproximado)",
+         "ok": true,
+         "texto": "El POC aproximado de las últimas 100 velas está en 1.465,0; el precio está a 0,2 ATR por debajo. Apoyado sobre el POC, que actúa de soporte. Es una aproximación calculada con las velas, no el POC de tu TradingView.",
+         "regla": "Guía §2.4 y §3",
+         "donde": "Perfil de volumen con el POC extendido a la derecha: ¿el precio está justo sobre esa línea?"
+        }
+       ]
+      },
+      "zonas_no_operables": {
+       "activas": 0,
+       "total": 3,
+       "items": [
+        {
+         "id": "media",
+         "titulo": "Parte media de un lateral",
+         "texto": "Hay lateral pero el precio está en la parte alta del rango.",
+         "activa": false,
+         "regla": "Guía §3.3",
+         "donde": "Dibuja la caja del lateral y mira si el precio está en el tercio central."
+        },
+        {
+         "id": "topado",
+         "titulo": "Topado arriba o sobreextendido sobre la EMA 55",
+         "texto": "El precio está en el 76 % del rango y a 0,5 ATR de la EMA 55: ni pegado al techo ni muy separado de la media.",
+         "activa": false,
+         "regla": "Guía §3.3",
+         "donde": "Distancia entre el precio y la línea café; ¿está tocando la resistencia?"
+        },
+        {
+         "id": "cuchillo",
+         "titulo": "Caída con ADX con pendiente positiva",
+         "texto": "El precio cae (cierra por debajo del de hace 5 velas) y el ADX baja (18,9 → 16,8). No es una caída con fuerza.",
+         "activa": false,
+         "regla": "Guía §3.3",
+         "donde": "Línea blanca del ADX mientras el precio cae: si sube, no compres."
+        }
+       ]
+      },
+      "salida": {
+       "cumple": 0,
+       "total": 3,
+       "items": [
+        {
+         "id": "alta",
+         "titulo": "Parte alta del rango o resistencia",
+         "ok": false,
+         "texto": "El precio está en el 76 % del rango de las últimas 50 velas (1.411,8 – 1.479,5). No está en la parte alta.",
+         "regla": "Guía §3.2",
+         "donde": "Techo del lateral o resistencia previa: ¿el precio llega a ella?"
+        },
+        {
+         "id": "divergencia",
+         "titulo": "Divergencia bajista en el monitor",
+         "ok": false,
+         "texto": "No hay divergencia bajista en el Squeeze.",
+         "regla": "Guía §3.2 y §5.2",
+         "donde": "Crestas verdes del Squeeze: ¿la última es más baja que la anterior con el precio igual o más alto?"
+        },
+        {
+         "id": "volatilidad",
+         "titulo": "Pérdida de volatilidad tras un impulso",
+         "ok": false,
+         "texto": "El rango de las velas (ATR) es 59 % del de hace 20 velas y el ADX baja (18,9 → 16,8). No se da la combinación de aplanamiento y ADX cediendo tras una subida.",
+         "regla": "Guía §3.2 y §5.1",
+         "donde": "Velas cada vez más pequeñas y línea blanca del ADX girando hacia abajo."
+        },
+        {
+         "id": "breakeven",
+         "titulo": "Stop loss a breakeven",
+         "ok": null,
+         "texto": "Esto no se puede medir: es una acción tuya. Cuando la operación en long entra en positivo tras un rebote, sube el stop ligeramente por encima del precio de entrada.",
+         "regla": "Guía §3.2",
+         "manual": true
+        }
+       ]
+      },
+      "checklist": {
+       "auto_ok": 3,
+       "auto_total": 4,
+       "items": [
+        {
+         "id": "estructura",
+         "titulo": "1. Estructura: cerca de la EMA 55 o en la parte baja del rango",
+         "ok": true,
+         "texto": "Estado de la tendencia: lateral. El precio está a 0,5 ATR por encima de la EMA 55 (1.458,8) y en el 76 % del rango de las últimas 50 velas (1.411,8 – 1.479,5). Está testeando la media (entre −0,5 y +1,5 ATR).",
+         "regla": "Guía §6.1",
+         "donde": "Línea café (EMA 55): ¿el precio la está tocando o viene de retroceder hasta ella?"
+        },
+        {
+         "id": "monitor",
+         "titulo": "2. Monitor: valle rojo que pierde fuerza",
+         "ok": false,
+         "texto": "El histograma del Squeeze pasa de 6,92 a 4,21: verde claro (pierde tracción). No es un valle que se gire al alza.",
+         "regla": "Guía §6.1",
+         "donde": "Ventana del Squeeze en modo área: busca el cambio de rojo oscuro a rojo claro (rosa)."
+        },
+        {
+         "id": "adx",
+         "titulo": "3. ADX con pendiente negativa",
+         "ok": true,
+         "texto": "El ADX está en 16,8 (hace 2 velas, 18,9): pendiente negativa. La caída no lleva fuerza.",
+         "regla": "Guía §6.1",
+         "donde": "Línea blanca del ADX: ¿apunta hacia abajo?"
+        },
+        {
+         "id": "zona",
+         "titulo": "4. No estás en zona no operable",
+         "ok": true,
+         "texto": "Ninguna de las 3 zonas de exclusión está activa.",
+         "regla": "Guía §6.1"
+        },
+        {
+         "id": "riesgo",
+         "titulo": "5. Riesgo en derivados",
+         "ok": null,
+         "texto": "Margen aislado, apalancamiento moderado (máximo 5x–10x) y stop loss puesto desde el origen. Esto lo marcas tú.",
+         "regla": "Guía §4.2 y §6.1",
+         "manual": true
+        },
+        {
+         "id": "capital",
+         "titulo": "6. Asignación de capital",
+         "ok": null,
+         "texto": "Primera entrada con un 2 %–4 % de la liquidez y reserva para promediar solo en soportes de más jerarquía. Esto lo marcas tú.",
+         "regla": "Guía §4.3 y §6.1",
+         "manual": true
+        }
+       ]
+      }
+     }
+    },
+    "4h": {
+     "score": -0.069,
+     "nota": 4.7,
+     "componentes": {
+      "tendencia": -1,
+      "estructura": 1.0,
+      "momento": 0.52,
+      "divergencia": 0.0,
+      "volumen": 0
+     },
+     "rsi": 50.9,
+     "ema55": 1485.265005131742,
+     "ema200": 1703.7762360867507,
+     "atr_pct": 2.11,
+     "divergencia": null,
+     "tendencia": {
+      "estado": "lateral",
+      "dir": -1,
+      "n_senales": 2,
+      "min": 2,
+      "senales": {
+       "divergencia": false,
+       "doble": true,
+       "compresion": true,
+       "adx": false
+      },
+      "divergencia": null,
+      "doble": {
+       "tipo": "doble_suelo",
+       "t": 1796990400000,
+       "p": [
+        1402.65,
+        1411.77
+       ]
+      },
+      "ruptura": null,
+      "adx": 12.5,
+      "squeeze": -25.9927
+     },
+     "compresion": false,
+     "cierre": 1464.0,
+     "t": 1797091200000,
+     "guia": {
+      "horizonte": "24 a 48 horas",
+      "uso": "Trading táctico (futuros con stop loss)",
+      "accion_caidas": "Esperar el retroceso a la EMA 55 con valle rojo"
+     },
+     "porques": {
+      "resumen": "Nota 4,7/10. El bloque que más pesa ahora es «Tendencia de fondo» (resta 0,35). Cada bloque va de −1 (todo bajista) a +1 (todo alcista) y se multiplica por su peso.",
+      "bloques": [
+       {
+        "id": "tendencia",
+        "titulo": "Tendencia de fondo",
+        "valor": -1,
+        "peso": 0.35,
+        "aporta": -0.35,
+        "texto": "El precio (1.464,0) está por debajo de la EMA 55 (1.485,3); la EMA 55 está por debajo de la EMA 200 (1.703,8); la EMA 55 baja. Conclusión: mandan los vendedores.",
+        "donde": "Pon las EMA 55 y 200 en el gráfico (la 55 es la misma de tu guía). La EMA 10 junto a la 55 se usa aparte, para ver si la tendencia se agota: mira «Estado de la tendencia»."
+       },
+       {
+        "id": "estructura",
+        "titulo": "Estructura (máximos y mínimos)",
+        "valor": 1.0,
+        "peso": 0.15,
+        "aporta": 0.15,
+        "texto": "El último máximo (1.541,7) es más alto que el anterior (1.518,3) y el último mínimo (1.411,8) es más alto que el anterior (1.402,7). Máximos y mínimos crecientes: estructura alcista.",
+        "donde": "Marca a ojo los dos últimos máximos y los dos últimos mínimos: ¿van subiendo o bajando?"
+       },
+       {
+        "id": "momento",
+        "titulo": "Momento (RSI y MACD)",
+        "valor": 0.52,
+        "peso": 0.25,
+        "aporta": 0.13,
+        "texto": "El RSI está en 50,9 (por encima de 50: manda el impulso comprador). El histograma del MACD es positivo y sube (1,89 → 1,93).",
+        "donde": "Panel del RSI (línea frente a la de 50) y panel del MACD (barras del histograma)."
+       },
+       {
+        "id": "divergencia",
+        "titulo": "Divergencias",
+        "valor": 0.0,
+        "peso": 0.15,
+        "aporta": 0.0,
+        "texto": "No hay divergencia reciente (últimas ~20 velas) entre el precio y el RSI o el Squeeze.",
+        "donde": "Compara las dos últimas crestas (o valles) del Squeeze con los dos últimos máximos (o mínimos) del precio."
+       },
+       {
+        "id": "volumen",
+        "titulo": "Volumen",
+        "valor": 0,
+        "peso": 0.1,
+        "aporta": 0.0,
+        "texto": "El volumen de las 3 últimas velas es 0,4× la media de las 20 anteriores. Volumen normal o bajo: no refuerza ni resta.",
+        "donde": "Barras de volumen bajo el gráfico: las 3 últimas frente a las 20 anteriores."
+       }
+      ]
+     },
+     "tendencia_explicada": {
+      "estado": "lateral",
+      "dir": -1,
+      "n_senales": 2,
+      "min": 2,
+      "resumen": "El precio está en un lateral: ADX 12,5 (bajo 25), EMA 10 y 55 a 0,8 ATR una de otra y un rango de 4,2 ATR en 20 velas. Según la guía (§5.3), las tendencias suelen pasar por un lateral antes de girar.",
+      "senales": [
+       {
+        "id": "divergencia",
+        "titulo": "Divergencia en el monitor",
+        "ok": false,
+        "texto": "No hay divergencia reciente entre el precio y el Squeeze o el RSI.",
+        "regla": "Guía §5.2",
+        "donde": "Ventana del Squeeze: compara las dos últimas crestas verdes (o valles rojos) con los máximos (o mínimos) del precio."
+       },
+       {
+        "id": "doble",
+        "titulo": "Doble techo / doble suelo",
+        "ok": true,
+        "texto": "Dos mínimos casi iguales (1.402,7 y 1.411,8): el segundo no logró superar al primero. Es un doble suelo.",
+        "regla": "Guía §5.1 (el precio deja de hacer extremos nuevos)",
+        "donde": "Busca dos picos (o dos suelos) casi a la misma altura sin que el segundo supere al primero."
+       },
+       {
+        "id": "compresion",
+        "titulo": "Medias 10 y 55 juntándose",
+        "ok": true,
+        "texto": "La separación entre la EMA 10 y la EMA 55 es de 0,8 ATR (en lo más fuerte de la tendencia llegó a 5,9) y el precio está a 0,7 ATR de la EMA 55. Las medias se juntan y el precio se pega a la 55: la tendencia se aplana.",
+        "regla": "Guía §5.1",
+        "donde": "Línea azul (EMA 10) y línea café (EMA 55): ¿se están acercando y el precio oscila pegado a la café?"
+       },
+       {
+        "id": "adx",
+        "titulo": "ADX perdiendo fuerza",
+        "ok": false,
+        "texto": "El ADX está en 12,5 (hace 3 velas, 15,0; su pico reciente, 44,0). Está cayendo, pero el precio ya está a 1,7 ATR de su extremo: no está «intentando seguir» la tendencia, así que de momento no cuenta como señal.",
+        "regla": "Guía §5.2 y §2.3",
+        "donde": "Línea blanca del ADX: ¿apunta hacia abajo mientras el precio sigue empujando?"
+       }
+      ]
+     },
+     "escenarios": [
+      {
+       "tipo": "confirma",
+       "cuando": "Cierre por encima de 1.541,7 con una vela de al menos 46,38 de recorrido (1,5 ATR), volumen de 1,3× la media o más y la EMA 10 cruzando sobre la 55",
+       "entonces": "Ruptura alcista confirmada: la guía da por cambiada la tendencia."
+      },
+      {
+       "tipo": "confirma",
+       "cuando": "Cierre por debajo de 1.411,8 con las mismas tres condiciones",
+       "entonces": "Ruptura bajista confirmada."
+      },
+      {
+       "tipo": "vigila",
+       "cuando": "Mientras no rompa",
+       "entonces": "El centro del lateral es zona no operable según la guía: ni compra ni venta con ventaja."
+      }
+     ],
+     "estrategia": {
+      "zona": {
+       "pos": 0.623,
+       "nombre": "media",
+       "rango": [
+        1243.2,
+        1597.87
+       ],
+       "ventana": 50,
+       "dist_ema55_atr": -0.69,
+       "poc": 1451.2081,
+       "dist_poc_atr": 0.41,
+       "squeeze_color": "rojo oscuro (acelera a la baja)",
+       "adx_pendiente": -1.7
+      },
+      "entrada_long": {
+       "cumple": 2,
+       "total": 4,
+       "items": [
+        {
+         "id": "precio",
+         "titulo": "Precio en la EMA 55 o en la parte baja del lateral",
+         "ok": false,
+         "texto": "El precio está a 0,7 ATR por debajo de la EMA 55 (1.485,3) y en el 62 % del rango de las últimas 50 velas (1.243,2 – 1.597,9). Está lejos de la media.",
+         "regla": "Guía §3 · Acción del precio",
+         "donde": "Línea café (EMA 55): ¿el precio la está tocando o viene de retroceder hasta ella?"
+        },
+        {
+         "id": "squeeze",
+         "titulo": "Squeeze: valle rojo que se gira al alza",
+         "ok": false,
+         "texto": "El histograma del Squeeze pasa de -23,9 a -26: rojo oscuro (acelera a la baja). No es un valle que se gire al alza.",
+         "regla": "Guía §2.2 y §3",
+         "donde": "Ventana del Squeeze en modo área: busca el cambio de rojo oscuro a rojo claro (rosa)."
+        },
+        {
+         "id": "adx",
+         "titulo": "ADX con pendiente negativa",
+         "ok": true,
+         "texto": "El ADX está en 12,5 (hace 2 velas, 14,2): pendiente negativa. La caída no lleva fuerza.",
+         "regla": "Guía §2.3 y §3",
+         "donde": "Línea blanca del ADX: ¿apunta hacia abajo?"
+        },
+        {
+         "id": "poc",
+         "titulo": "Cerca del POC (aproximado)",
+         "ok": true,
+         "texto": "El POC aproximado de las últimas 100 velas está en 1.451,2; el precio está a 0,4 ATR por encima. Apoyado sobre el POC, que actúa de soporte. Es una aproximación calculada con las velas, no el POC de tu TradingView.",
+         "regla": "Guía §2.4 y §3",
+         "donde": "Perfil de volumen con el POC extendido a la derecha: ¿el precio está justo sobre esa línea?"
+        }
+       ]
+      },
+      "zonas_no_operables": {
+       "activas": 1,
+       "total": 3,
+       "items": [
+        {
+         "id": "media",
+         "titulo": "Parte media de un lateral",
+         "texto": "Hay lateral y el precio está en el 62 % del rango: zona media, sin ventaja estadística.",
+         "activa": true,
+         "regla": "Guía §3.3",
+         "donde": "Dibuja la caja del lateral y mira si el precio está en el tercio central."
+        },
+        {
+         "id": "topado",
+         "titulo": "Topado arriba o sobreextendido sobre la EMA 55",
+         "texto": "El precio está en el 62 % del rango y a -0,7 ATR de la EMA 55: ni pegado al techo ni muy separado de la media.",
+         "activa": false,
+         "regla": "Guía §3.3",
+         "donde": "Distancia entre el precio y la línea café; ¿está tocando la resistencia?"
+        },
+        {
+         "id": "cuchillo",
+         "titulo": "Caída con ADX con pendiente positiva",
+         "texto": "El precio no está cayendo y el ADX baja (14,2 → 12,5). No es una caída con fuerza.",
+         "activa": false,
+         "regla": "Guía §3.3",
+         "donde": "Línea blanca del ADX mientras el precio cae: si sube, no compres."
+        }
+       ]
+      },
+      "salida": {
+       "cumple": 0,
+       "total": 3,
+       "items": [
+        {
+         "id": "alta",
+         "titulo": "Parte alta del rango o resistencia",
+         "ok": false,
+         "texto": "El precio está en el 62 % del rango de las últimas 50 velas (1.243,2 – 1.597,9). No está en la parte alta.",
+         "regla": "Guía §3.2",
+         "donde": "Techo del lateral o resistencia previa: ¿el precio llega a ella?"
+        },
+        {
+         "id": "divergencia",
+         "titulo": "Divergencia bajista en el monitor",
+         "ok": false,
+         "texto": "No hay divergencia bajista en el Squeeze.",
+         "regla": "Guía §3.2 y §5.2",
+         "donde": "Crestas verdes del Squeeze: ¿la última es más baja que la anterior con el precio igual o más alto?"
+        },
+        {
+         "id": "volatilidad",
+         "titulo": "Pérdida de volatilidad tras un impulso",
+         "ok": false,
+         "texto": "El rango de las velas (ATR) es 72 % del de hace 20 velas y el ADX baja (14,2 → 12,5). No se da la combinación de aplanamiento y ADX cediendo tras una subida.",
+         "regla": "Guía §3.2 y §5.1",
+         "donde": "Velas cada vez más pequeñas y línea blanca del ADX girando hacia abajo."
+        },
+        {
+         "id": "breakeven",
+         "titulo": "Stop loss a breakeven",
+         "ok": null,
+         "texto": "Esto no se puede medir: es una acción tuya. Cuando la operación en long entra en positivo tras un rebote, sube el stop ligeramente por encima del precio de entrada.",
+         "regla": "Guía §3.2",
+         "manual": true
+        }
+       ]
+      },
+      "checklist": {
+       "auto_ok": 1,
+       "auto_total": 4,
+       "items": [
+        {
+         "id": "estructura",
+         "titulo": "1. Estructura: cerca de la EMA 55 o en la parte baja del rango",
+         "ok": false,
+         "texto": "Estado de la tendencia: lateral. El precio está a 0,7 ATR por debajo de la EMA 55 (1.485,3) y en el 62 % del rango de las últimas 50 velas (1.243,2 – 1.597,9). Está lejos de la media.",
+         "regla": "Guía §6.1",
+         "donde": "Línea café (EMA 55): ¿el precio la está tocando o viene de retroceder hasta ella?"
+        },
+        {
+         "id": "monitor",
+         "titulo": "2. Monitor: valle rojo que pierde fuerza",
+         "ok": false,
+         "texto": "El histograma del Squeeze pasa de -23,9 a -26: rojo oscuro (acelera a la baja). No es un valle que se gire al alza.",
+         "regla": "Guía §6.1",
+         "donde": "Ventana del Squeeze en modo área: busca el cambio de rojo oscuro a rojo claro (rosa)."
+        },
+        {
+         "id": "adx",
+         "titulo": "3. ADX con pendiente negativa",
+         "ok": true,
+         "texto": "El ADX está en 12,5 (hace 2 velas, 14,2): pendiente negativa. La caída no lleva fuerza.",
+         "regla": "Guía §6.1",
+         "donde": "Línea blanca del ADX: ¿apunta hacia abajo?"
+        },
+        {
+         "id": "zona",
+         "titulo": "4. No estás en zona no operable",
+         "ok": false,
+         "texto": "Hay 1 zona(s) no operable(s) activa(s): parte media de un lateral.",
+         "regla": "Guía §6.1"
+        },
+        {
+         "id": "riesgo",
+         "titulo": "5. Riesgo en derivados",
+         "ok": null,
+         "texto": "Margen aislado, apalancamiento moderado (máximo 5x–10x) y stop loss puesto desde el origen. Esto lo marcas tú.",
+         "regla": "Guía §4.2 y §6.1",
+         "manual": true
+        },
+        {
+         "id": "capital",
+         "titulo": "6. Asignación de capital",
+         "ok": null,
+         "texto": "Primera entrada con un 2 %–4 % de la liquidez y reserva para promediar solo en soportes de más jerarquía. Esto lo marcas tú.",
+         "regla": "Guía §4.3 y §6.1",
+         "manual": true
+        }
+       ]
+      }
+     }
+    },
+    "1d": {
+     "score": -0.388,
+     "nota": 3.1,
+     "componentes": {
+      "tendencia": -1,
+      "estructura": -1.0,
+      "momento": 0.09,
+      "divergencia": 0.6,
+      "volumen": 0
+     },
+     "rsi": 33.6,
+     "ema55": 1856.9094194773595,
+     "ema200": 2154.932010470372,
+     "atr_pct": 7.68,
+     "divergencia": {
+      "tipo": "alcista",
+      "rsi": false,
+      "squeeze": true,
+      "t": 1796428800000,
+      "det": {
+       "rsi": null,
+       "squeeze": {
+        "tipo": "alcista",
+        "t": 1796428800000,
+        "p": [
+         1538.0,
+         1243.2
+        ],
+        "i": [
+         -377.39524,
+         -131.9645
+        ]
+       }
+      }
+     },
+     "tendencia": {
+      "estado": "sana",
+      "dir": -1,
+      "n_senales": 1,
+      "min": 2,
+      "senales": {
+       "divergencia": true,
+       "doble": false,
+       "compresion": false,
+       "adx": false
+      },
+      "divergencia": {
+       "tipo": "alcista",
+       "rsi": false,
+       "squeeze": true,
+       "t": 1796428800000,
+       "det": {
+        "rsi": null,
+        "squeeze": {
+         "tipo": "alcista",
+         "t": 1796428800000,
+         "p": [
+          1538.0,
+          1243.2
+         ],
+         "i": [
+          -377.39524,
+          -131.9645
+         ]
+        }
+       }
+      },
+      "doble": null,
+      "ruptura": null,
+      "adx": 45.3,
+      "squeeze": -104.6448
+     },
+     "compresion": false,
+     "cierre": 1449.66,
+     "t": 1796947200000,
+     "guia": {
+      "horizonte": "10 a 12 días",
+      "uso": "Trading de posición (spot o futuros)",
+      "accion_caidas": "Respetar la tendencia; apartarse si no hay patrón"
+     },
+     "porques": {
+      "resumen": "Nota 3,1/10. El bloque que más pesa ahora es «Tendencia de fondo» (resta 0,35). Cada bloque va de −1 (todo bajista) a +1 (todo alcista) y se multiplica por su peso.",
+      "bloques": [
+       {
+        "id": "tendencia",
+        "titulo": "Tendencia de fondo",
+        "valor": -1,
+        "peso": 0.35,
+        "aporta": -0.35,
+        "texto": "El precio (1.449,7) está por debajo de la EMA 55 (1.856,9); la EMA 55 está por debajo de la EMA 200 (2.154,9); la EMA 55 baja. Conclusión: mandan los vendedores.",
+        "donde": "Pon las EMA 55 y 200 en el gráfico (la 55 es la misma de tu guía). La EMA 10 junto a la 55 se usa aparte, para ver si la tendencia se agota: mira «Estado de la tendencia»."
+       },
+       {
+        "id": "estructura",
+        "titulo": "Estructura (máximos y mínimos)",
+        "valor": -1.0,
+        "peso": 0.15,
+        "aporta": -0.15,
+        "texto": "El último máximo (1.845,1) es más bajo que el anterior (2.450,0) y el último mínimo (1.243,2) es más bajo que el anterior (1.538,0). Máximos y mínimos decrecientes: estructura bajista.",
+        "donde": "Marca a ojo los dos últimos máximos y los dos últimos mínimos: ¿van subiendo o bajando?"
+       },
+       {
+        "id": "momento",
+        "titulo": "Momento (RSI y MACD)",
+        "valor": 0.09,
+        "peso": 0.25,
+        "aporta": 0.022,
+        "texto": "El RSI está en 33,6 (por debajo de 50: manda el impulso vendedor). El histograma del MACD es positivo y sube (6,4 → 8,88).",
+        "donde": "Panel del RSI (línea frente a la de 50) y panel del MACD (barras del histograma)."
+       },
+       {
+        "id": "divergencia",
+        "titulo": "Divergencias",
+        "valor": 0.6,
+        "peso": 0.15,
+        "aporta": 0.09,
+        "texto": "Hay divergencia alcista (Squeeze): el precio hizo un mínimo de 1.243,2 (el anterior, 1.538,0) pero el Squeeze marcó -132 frente a -377: menos presión vendedora. Es una señal de que la bajada pierde fuerza.",
+        "donde": "Compara las dos últimas crestas (o valles) del Squeeze con los dos últimos máximos (o mínimos) del precio."
+       },
+       {
+        "id": "volumen",
+        "titulo": "Volumen",
+        "valor": 0,
+        "peso": 0.1,
+        "aporta": 0.0,
+        "texto": "El volumen de las 3 últimas velas es 0,7× la media de las 20 anteriores. Volumen normal o bajo: no refuerza ni resta.",
+        "donde": "Barras de volumen bajo el gráfico: las 3 últimas frente a las 20 anteriores."
+       }
+      ]
+     },
+     "tendencia_explicada": {
+      "estado": "sana",
+      "dir": -1,
+      "n_senales": 1,
+      "min": 2,
+      "resumen": "La tendencia bajista sigue sana: solo 1 de 4 señales de agotamiento (hacen falta 2).",
+      "senales": [
+       {
+        "id": "divergencia",
+        "titulo": "Divergencia en el monitor",
+        "ok": true,
+        "texto": "El precio hizo un mínimo de 1.243,2 (el anterior, 1.538,0) pero el Squeeze marcó -132 frente a -377: menos presión vendedora.",
+        "regla": "Guía §5.2",
+        "donde": "Ventana del Squeeze: compara las dos últimas crestas verdes (o valles rojos) con los máximos (o mínimos) del precio."
+       },
+       {
+        "id": "doble",
+        "titulo": "Doble techo / doble suelo",
+        "ok": false,
+        "texto": "No hay doble suelo: el precio no se ha quedado repitiendo el último extremo.",
+        "regla": "Guía §5.1 (el precio deja de hacer extremos nuevos)",
+        "donde": "Busca dos picos (o dos suelos) casi a la misma altura sin que el segundo supere al primero."
+       },
+       {
+        "id": "compresion",
+        "titulo": "Medias 10 y 55 juntándose",
+        "ok": false,
+        "texto": "La separación entre la EMA 10 y la EMA 55 es de 3,3 ATR (en lo más fuerte de la tendencia llegó a 3,5) y el precio está a 3,7 ATR de la EMA 55. Siguen separadas: la tendencia mantiene su abanico.",
+        "regla": "Guía §5.1",
+        "donde": "Línea azul (EMA 10) y línea café (EMA 55): ¿se están acercando y el precio oscila pegado a la café?"
+       },
+       {
+        "id": "adx",
+        "titulo": "ADX perdiendo fuerza",
+        "ok": false,
+        "texto": "El ADX está en 45,3 (hace 3 velas, 48,1; su pico reciente, 48,2). Todavía no muestra pérdida clara de fuerza.",
+        "regla": "Guía §5.2 y §2.3",
+        "donde": "Línea blanca del ADX: ¿apunta hacia abajo mientras el precio sigue empujando?"
+       }
+      ]
+     },
+     "escenarios": [
+      {
+       "tipo": "vigila",
+       "cuando": "El precio aguanta bajo la EMA 55 (1.856,9) y el ADX no gira a la baja",
+       "entonces": "La tendencia sigue sana; no hay motivo para dudar de ella."
+      },
+      {
+       "tipo": "debilita",
+       "cuando": "Aparece una divergencia en el Squeeze o el ADX empieza a caer (45,3 ahora)",
+       "entonces": "Sería la primera señal de agotamiento; con una segunda, el panel y el bot lo marcan como «agotándose»."
+      }
+     ],
+     "estrategia": {
+      "zona": {
+       "pos": 0.171,
+       "nombre": "baja",
+       "rango": [
+        1243.2,
+        2450.0
+       ],
+       "ventana": 50,
+       "dist_ema55_atr": -3.66,
+       "poc": 2432.5981,
+       "dist_poc_atr": -8.83,
+       "squeeze_color": "rojo oscuro (acelera a la baja)",
+       "adx_pendiente": -1.72
+      },
+      "entrada_long": {
+       "cumple": 1,
+       "total": 4,
+       "items": [
+        {
+         "id": "precio",
+         "titulo": "Precio en la EMA 55 o en la parte baja del lateral",
+         "ok": false,
+         "texto": "El precio está a 3,7 ATR por debajo de la EMA 55 (1.856,9) y en el 17 % del rango de las últimas 50 velas (1.243,2 – 2.450,0). Está lejos de la media.",
+         "regla": "Guía §3 · Acción del precio",
+         "donde": "Línea café (EMA 55): ¿el precio la está tocando o viene de retroceder hasta ella?"
+        },
+        {
+         "id": "squeeze",
+         "titulo": "Squeeze: valle rojo que se gira al alza",
+         "ok": false,
+         "texto": "El histograma del Squeeze pasa de -104 a -105: rojo oscuro (acelera a la baja). No es un valle que se gire al alza.",
+         "regla": "Guía §2.2 y §3",
+         "donde": "Ventana del Squeeze en modo área: busca el cambio de rojo oscuro a rojo claro (rosa)."
+        },
+        {
+         "id": "adx",
+         "titulo": "ADX con pendiente negativa",
+         "ok": true,
+         "texto": "El ADX está en 45,3 (hace 2 velas, 47,0): pendiente negativa. La caída no lleva fuerza.",
+         "regla": "Guía §2.3 y §3",
+         "donde": "Línea blanca del ADX: ¿apunta hacia abajo?"
+        },
+        {
+         "id": "poc",
+         "titulo": "Cerca del POC (aproximado)",
+         "ok": false,
+         "texto": "El POC aproximado de las últimas 100 velas está en 2.432,6; el precio está a 8,8 ATR por debajo. Por debajo del POC (haría de resistencia). Es una aproximación calculada con las velas, no el POC de tu TradingView.",
+         "regla": "Guía §2.4 y §3",
+         "donde": "Perfil de volumen con el POC extendido a la derecha: ¿el precio está justo sobre esa línea?"
+        }
+       ]
+      },
+      "zonas_no_operables": {
+       "activas": 0,
+       "total": 3,
+       "items": [
+        {
+         "id": "media",
+         "titulo": "Parte media de un lateral",
+         "texto": "No hay lateral con el precio en el centro del rango.",
+         "activa": false,
+         "regla": "Guía §3.3",
+         "donde": "Dibuja la caja del lateral y mira si el precio está en el tercio central."
+        },
+        {
+         "id": "topado",
+         "titulo": "Topado arriba o sobreextendido sobre la EMA 55",
+         "texto": "El precio está en el 17 % del rango y a -3,7 ATR de la EMA 55: ni pegado al techo ni muy separado de la media.",
+         "activa": false,
+         "regla": "Guía §3.3",
+         "donde": "Distancia entre el precio y la línea café; ¿está tocando la resistencia?"
+        },
+        {
+         "id": "cuchillo",
+         "titulo": "Caída con ADX con pendiente positiva",
+         "texto": "El precio no está cayendo y el ADX baja (47,0 → 45,3). No es una caída con fuerza.",
+         "activa": false,
+         "regla": "Guía §3.3",
+         "donde": "Línea blanca del ADX mientras el precio cae: si sube, no compres."
+        }
+       ]
+      },
+      "salida": {
+       "cumple": 0,
+       "total": 3,
+       "items": [
+        {
+         "id": "alta",
+         "titulo": "Parte alta del rango o resistencia",
+         "ok": false,
+         "texto": "El precio está en el 17 % del rango de las últimas 50 velas (1.243,2 – 2.450,0). No está en la parte alta.",
+         "regla": "Guía §3.2",
+         "donde": "Techo del lateral o resistencia previa: ¿el precio llega a ella?"
+        },
+        {
+         "id": "divergencia",
+         "titulo": "Divergencia bajista en el monitor",
+         "ok": false,
+         "texto": "No hay divergencia bajista en el Squeeze.",
+         "regla": "Guía §3.2 y §5.2",
+         "donde": "Crestas verdes del Squeeze: ¿la última es más baja que la anterior con el precio igual o más alto?"
+        },
+        {
+         "id": "volatilidad",
+         "titulo": "Pérdida de volatilidad tras un impulso",
+         "ok": false,
+         "texto": "El rango de las velas (ATR) es 98 % del de hace 20 velas y el ADX baja (47,0 → 45,3). No se da la combinación de aplanamiento y ADX cediendo tras una subida.",
+         "regla": "Guía §3.2 y §5.1",
+         "donde": "Velas cada vez más pequeñas y línea blanca del ADX girando hacia abajo."
+        },
+        {
+         "id": "breakeven",
+         "titulo": "Stop loss a breakeven",
+         "ok": null,
+         "texto": "Esto no se puede medir: es una acción tuya. Cuando la operación en long entra en positivo tras un rebote, sube el stop ligeramente por encima del precio de entrada.",
+         "regla": "Guía §3.2",
+         "manual": true
+        }
+       ]
+      },
+      "checklist": {
+       "auto_ok": 2,
+       "auto_total": 4,
+       "items": [
+        {
+         "id": "estructura",
+         "titulo": "1. Estructura: cerca de la EMA 55 o en la parte baja del rango",
+         "ok": false,
+         "texto": "Estado de la tendencia: sana. El precio está a 3,7 ATR por debajo de la EMA 55 (1.856,9) y en el 17 % del rango de las últimas 50 velas (1.243,2 – 2.450,0). Está lejos de la media.",
+         "regla": "Guía §6.1",
+         "donde": "Línea café (EMA 55): ¿el precio la está tocando o viene de retroceder hasta ella?"
+        },
+        {
+         "id": "monitor",
+         "titulo": "2. Monitor: valle rojo que pierde fuerza",
+         "ok": false,
+         "texto": "El histograma del Squeeze pasa de -104 a -105: rojo oscuro (acelera a la baja). No es un valle que se gire al alza.",
+         "regla": "Guía §6.1",
+         "donde": "Ventana del Squeeze en modo área: busca el cambio de rojo oscuro a rojo claro (rosa)."
+        },
+        {
+         "id": "adx",
+         "titulo": "3. ADX con pendiente negativa",
+         "ok": true,
+         "texto": "El ADX está en 45,3 (hace 2 velas, 47,0): pendiente negativa. La caída no lleva fuerza.",
+         "regla": "Guía §6.1",
+         "donde": "Línea blanca del ADX: ¿apunta hacia abajo?"
+        },
+        {
+         "id": "zona",
+         "titulo": "4. No estás en zona no operable",
+         "ok": true,
+         "texto": "Ninguna de las 3 zonas de exclusión está activa.",
+         "regla": "Guía §6.1"
+        },
+        {
+         "id": "riesgo",
+         "titulo": "5. Riesgo en derivados",
+         "ok": null,
+         "texto": "Margen aislado, apalancamiento moderado (máximo 5x–10x) y stop loss puesto desde el origen. Esto lo marcas tú.",
+         "regla": "Guía §4.2 y §6.1",
+         "manual": true
+        },
+        {
+         "id": "capital",
+         "titulo": "6. Asignación de capital",
+         "ok": null,
+         "texto": "Primera entrada con un 2 %–4 % de la liquidez y reserva para promediar solo en soportes de más jerarquía. Esto lo marcas tú.",
+         "regla": "Guía §4.3 y §6.1",
+         "manual": true
+        }
+       ]
+      }
+     }
+    },
+    "1w": {
+     "score": -0.697,
+     "nota": 1.5,
+     "componentes": {
+      "tendencia": -1,
+      "estructura": 0.0,
+      "momento": -1.0,
+      "divergencia": 0.0,
+      "volumen": -0.97
+     },
+     "rsi": 29.3,
+     "ema55": 2318.9968579222286,
+     "ema200": 2425.574055824236,
+     "atr_pct": 20.32,
+     "divergencia": null,
+     "tendencia": {
+      "estado": "ruptura",
+      "dir": 0,
+      "n_senales": 0,
+      "min": 2,
+      "senales": {
+       "divergencia": false,
+       "doble": false,
+       "compresion": false,
+       "adx": false
+      },
+      "divergencia": null,
+      "doble": null,
+      "ruptura": {
+       "dir": -1,
+       "t": 1795996800000,
+       "vela_atr": 1.75,
+       "vol_x": 3.13,
+       "cruce": true,
+       "confirmada": true
+      },
+      "adx": 24.3,
+      "squeeze": -189.7389
+     },
+     "compresion": false,
+     "cierre": 1431.96,
+     "t": 1795996800000,
+     "guia": {
+      "horizonte": "3 a 6 meses",
+      "uso": "Inversión de medio plazo en spot",
+      "accion_caidas": "Buscar zonas de soporte para compras escalonadas"
+     },
+     "porques": {
+      "resumen": "Nota 1,5/10. El bloque que más pesa ahora es «Tendencia de fondo» (resta 0,35). Cada bloque va de −1 (todo bajista) a +1 (todo alcista) y se multiplica por su peso.",
+      "bloques": [
+       {
+        "id": "tendencia",
+        "titulo": "Tendencia de fondo",
+        "valor": -1,
+        "peso": 0.35,
+        "aporta": -0.35,
+        "texto": "El precio (1.432,0) está por debajo de la EMA 55 (2.319,0); la EMA 55 está por debajo de la EMA 200 (2.425,6); la EMA 55 baja. Conclusión: mandan los vendedores.",
+        "donde": "Pon las EMA 55 y 200 en el gráfico (la 55 es la misma de tu guía). La EMA 10 junto a la 55 se usa aparte, para ver si la tendencia se agota: mira «Estado de la tendencia»."
+       },
+       {
+        "id": "estructura",
+        "titulo": "Estructura (máximos y mínimos)",
+        "valor": 0.0,
+        "peso": 0.15,
+        "aporta": 0.0,
+        "texto": "El último máximo (2.807,3) es más alto que el anterior (2.464,9) y el último mínimo (1.505,7) es más bajo que el anterior (1.747,8). Estructura mixta: no confirma ninguna dirección.",
+        "donde": "Marca a ojo los dos últimos máximos y los dos últimos mínimos: ¿van subiendo o bajando?"
+       },
+       {
+        "id": "momento",
+        "titulo": "Momento (RSI y MACD)",
+        "valor": -1.0,
+        "peso": 0.25,
+        "aporta": -0.25,
+        "texto": "El RSI está en 29,3 (sobreventa: puede estar cansado a la baja). El histograma del MACD es negativo y baja (-77,5 → -99,4).",
+        "donde": "Panel del RSI (línea frente a la de 50) y panel del MACD (barras del histograma)."
+       },
+       {
+        "id": "divergencia",
+        "titulo": "Divergencias",
+        "valor": 0.0,
+        "peso": 0.15,
+        "aporta": 0.0,
+        "texto": "No hay divergencia reciente (últimas ~20 velas) entre el precio y el RSI o el Squeeze.",
+        "donde": "Compara las dos últimas crestas (o valles) del Squeeze con los dos últimos máximos (o mínimos) del precio."
+       },
+       {
+        "id": "volumen",
+        "titulo": "Volumen",
+        "valor": -0.97,
+        "peso": 0.1,
+        "aporta": -0.097,
+        "texto": "El volumen de las 3 últimas velas es 2,0× la media de las 20 anteriores. Con volumen alto el movimiento bajista reciente es más fiable.",
+        "donde": "Barras de volumen bajo el gráfico: las 3 últimas frente a las 20 anteriores."
+       }
+      ]
+     },
+     "tendencia_explicada": {
+      "estado": "ruptura",
+      "dir": 0,
+      "n_senales": 0,
+      "min": 2,
+      "resumen": "El precio salió del lateral a la baja: vela de 1,8× ATR (mínimo 1,5), volumen de 3,1× la media (mínimo 1,3) y con cruce de las EMA 10/55. Cumple las tres condiciones: ruptura confirmada, que es lo que la guía pide para dar por cambiada la tendencia.",
+      "senales": []
+     },
+     "escenarios": [
+      {
+       "tipo": "anula",
+       "cuando": "El precio vuelve dentro del lateral (1.243,2 – 2.807,3)",
+       "entonces": "Sería una falsa ruptura."
+      }
+     ],
+     "estrategia": {
+      "zona": {
+       "pos": 0.087,
+       "nombre": "baja",
+       "rango": [
+        1243.2,
+        3402.89
+       ],
+       "ventana": 50,
+       "dist_ema55_atr": -3.05,
+       "poc": 2365.0106,
+       "dist_poc_atr": -3.21,
+       "squeeze_color": "rojo oscuro (acelera a la baja)",
+       "adx_pendiente": 3.23
+      },
+      "entrada_long": {
+       "cumple": 0,
+       "total": 4,
+       "items": [
+        {
+         "id": "precio",
+         "titulo": "Precio en la EMA 55 o en la parte baja del lateral",
+         "ok": false,
+         "texto": "El precio está a 3,0 ATR por debajo de la EMA 55 (2.319,0) y en el 9 % del rango de las últimas 50 velas (1.243,2 – 3.402,9). Está lejos de la media.",
+         "regla": "Guía §3 · Acción del precio",
+         "donde": "Línea café (EMA 55): ¿el precio la está tocando o viene de retroceder hasta ella?"
+        },
+        {
+         "id": "squeeze",
+         "titulo": "Squeeze: valle rojo que se gira al alza",
+         "ok": false,
+         "texto": "El histograma del Squeeze pasa de -15 a -190: rojo oscuro (acelera a la baja). No es un valle que se gire al alza.",
+         "regla": "Guía §2.2 y §3",
+         "donde": "Ventana del Squeeze en modo área: busca el cambio de rojo oscuro a rojo claro (rosa)."
+        },
+        {
+         "id": "adx",
+         "titulo": "ADX con pendiente negativa",
+         "ok": false,
+         "texto": "El ADX está en 24,3 (hace 2 velas, 21,1): pendiente positiva. El movimiento actual sí lleva fuerza.",
+         "regla": "Guía §2.3 y §3",
+         "donde": "Línea blanca del ADX: ¿apunta hacia abajo?"
+        },
+        {
+         "id": "poc",
+         "titulo": "Cerca del POC (aproximado)",
+         "ok": false,
+         "texto": "El POC aproximado de las últimas 100 velas está en 2.365,0; el precio está a 3,2 ATR por debajo. Por debajo del POC (haría de resistencia). Es una aproximación calculada con las velas, no el POC de tu TradingView.",
+         "regla": "Guía §2.4 y §3",
+         "donde": "Perfil de volumen con el POC extendido a la derecha: ¿el precio está justo sobre esa línea?"
+        }
+       ]
+      },
+      "zonas_no_operables": {
+       "activas": 1,
+       "total": 3,
+       "items": [
+        {
+         "id": "media",
+         "titulo": "Parte media de un lateral",
+         "texto": "No hay lateral con el precio en el centro del rango.",
+         "activa": false,
+         "regla": "Guía §3.3",
+         "donde": "Dibuja la caja del lateral y mira si el precio está en el tercio central."
+        },
+        {
+         "id": "topado",
+         "titulo": "Topado arriba o sobreextendido sobre la EMA 55",
+         "texto": "El precio está en el 9 % del rango y a -3,0 ATR de la EMA 55: ni pegado al techo ni muy separado de la media.",
+         "activa": false,
+         "regla": "Guía §3.3",
+         "donde": "Distancia entre el precio y la línea café; ¿está tocando la resistencia?"
+        },
+        {
+         "id": "cuchillo",
+         "titulo": "Caída con ADX con pendiente positiva",
+         "texto": "El precio cae (cierra por debajo del de hace 5 velas) y el ADX sube (21,1 → 24,3). Caída con fuerza confirmada: intentar comprar es «atrapar un cuchillo».",
+         "activa": true,
+         "regla": "Guía §3.3",
+         "donde": "Línea blanca del ADX mientras el precio cae: si sube, no compres."
+        }
+       ]
+      },
+      "salida": {
+       "cumple": 0,
+       "total": 3,
+       "items": [
+        {
+         "id": "alta",
+         "titulo": "Parte alta del rango o resistencia",
+         "ok": false,
+         "texto": "El precio está en el 9 % del rango de las últimas 50 velas (1.243,2 – 3.402,9). No está en la parte alta.",
+         "regla": "Guía §3.2",
+         "donde": "Techo del lateral o resistencia previa: ¿el precio llega a ella?"
+        },
+        {
+         "id": "divergencia",
+         "titulo": "Divergencia bajista en el monitor",
+         "ok": false,
+         "texto": "No hay divergencia bajista en el Squeeze.",
+         "regla": "Guía §3.2 y §5.2",
+         "donde": "Crestas verdes del Squeeze: ¿la última es más baja que la anterior con el precio igual o más alto?"
+        },
+        {
+         "id": "volatilidad",
+         "titulo": "Pérdida de volatilidad tras un impulso",
+         "ok": false,
+         "texto": "El rango de las velas (ATR) es 105 % del de hace 20 velas y el ADX sube (21,1 → 24,3). No se da la combinación de aplanamiento y ADX cediendo tras una subida.",
+         "regla": "Guía §3.2 y §5.1",
+         "donde": "Velas cada vez más pequeñas y línea blanca del ADX girando hacia abajo."
+        },
+        {
+         "id": "breakeven",
+         "titulo": "Stop loss a breakeven",
+         "ok": null,
+         "texto": "Esto no se puede medir: es una acción tuya. Cuando la operación en long entra en positivo tras un rebote, sube el stop ligeramente por encima del precio de entrada.",
+         "regla": "Guía §3.2",
+         "manual": true
+        }
+       ]
+      },
+      "checklist": {
+       "auto_ok": 0,
+       "auto_total": 4,
+       "items": [
+        {
+         "id": "estructura",
+         "titulo": "1. Estructura: cerca de la EMA 55 o en la parte baja del rango",
+         "ok": false,
+         "texto": "Estado de la tendencia: ruptura confirmada. El precio está a 3,0 ATR por debajo de la EMA 55 (2.319,0) y en el 9 % del rango de las últimas 50 velas (1.243,2 – 3.402,9). Está lejos de la media.",
+         "regla": "Guía §6.1",
+         "donde": "Línea café (EMA 55): ¿el precio la está tocando o viene de retroceder hasta ella?"
+        },
+        {
+         "id": "monitor",
+         "titulo": "2. Monitor: valle rojo que pierde fuerza",
+         "ok": false,
+         "texto": "El histograma del Squeeze pasa de -15 a -190: rojo oscuro (acelera a la baja). No es un valle que se gire al alza.",
+         "regla": "Guía §6.1",
+         "donde": "Ventana del Squeeze en modo área: busca el cambio de rojo oscuro a rojo claro (rosa)."
+        },
+        {
+         "id": "adx",
+         "titulo": "3. ADX con pendiente negativa",
+         "ok": false,
+         "texto": "El ADX está en 24,3 (hace 2 velas, 21,1): pendiente positiva. El movimiento actual sí lleva fuerza.",
+         "regla": "Guía §6.1",
+         "donde": "Línea blanca del ADX: ¿apunta hacia abajo?"
+        },
+        {
+         "id": "zona",
+         "titulo": "4. No estás en zona no operable",
+         "ok": false,
+         "texto": "Hay 1 zona(s) no operable(s) activa(s): caída con adx con pendiente positiva.",
+         "regla": "Guía §6.1"
+        },
+        {
+         "id": "riesgo",
+         "titulo": "5. Riesgo en derivados",
+         "ok": null,
+         "texto": "Margen aislado, apalancamiento moderado (máximo 5x–10x) y stop loss puesto desde el origen. Esto lo marcas tú.",
+         "regla": "Guía §4.2 y §6.1",
+         "manual": true
+        },
+        {
+         "id": "capital",
+         "titulo": "6. Asignación de capital",
+         "ok": null,
+         "texto": "Primera entrada con un 2 %–4 % de la liquidez y reserva para promediar solo en soportes de más jerarquía. Esto lo marcas tú.",
+         "regla": "Guía §4.3 y §6.1",
+         "manual": true
+        }
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}
