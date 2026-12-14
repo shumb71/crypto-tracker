@@ -71,3 +71,7 @@ La prueba visual con Chromium local quedó bloqueada porque el lanzador está in
 - Panel con «Si ocurre esto» y «Entonces la lectura sería». Se muestran todos los escenarios publicados, incluidas ambas salidas de un lateral. Los niveles y las condiciones del motor se conservan y los matices técnicos pueden desplegarse.
 - RSI, ADX y EMA 55 explican cómo cambiaría su lectura al cruzar una referencia. Los mismos escenarios aparecen en el análisis manual.
 - Pasaron las cinco suites, incluida la prueba de que dos escenarios del mismo tipo aparecen a la vez. Producción sigue en v2.13.1.
+
+## v2.14.0 · Señales en producción
+
+- Publicación autorizada tras la revisión visual de beta.4. Consolida la vista de señales, las escalas de indicadores y los escenarios condicionales. Conserva el motor de señales y la sincronización de v2.13.1.
