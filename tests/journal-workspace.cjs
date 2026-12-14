@@ -64,7 +64,8 @@ async function main() {
   assert.equal((await device().sync(removed, false)).conflicts.length, 0);
 
   const html = fs.readFileSync(path.join(directory, 'index.html'), 'utf8');
-  assert.match(html, /<title>[^<]*v2\.13\.0-beta\.2<\/title>/);
+  assert.match(html, /<title>[^<]*v2\.13\.0-beta\.3<\/title>/);
+  assert.match(html, /client_id: journalMode \? BETA_CLIENT_ID : CLIENT_ID/);
   for (const filename of ['history-merge.js', 'drive-journal.js', 'journal-workspace.js']) {
     assert.ok(html.includes('<script src="sync/' + filename + '"></script>'));
   }

@@ -6,7 +6,7 @@
   <meta http-equiv="Expires" content="0">
   <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Crypto Portfolio Tracker v2.13.0-beta.2</title>
+<title>Crypto Portfolio Tracker v2.13.0-beta.3</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -177,7 +177,7 @@ tr:last-child td { border-bottom: none; }
     <h1>Crypto Portfolio Tracker</h1>
     <div class="header-right">
       <div class="sync-bar" id="syncBar"><span class="live-dot"></span>Conectando...</div>
-      <span style="font-size:11px;color:#aaa;font-weight:500;letter-spacing:0.03em;">v2.13.0-beta.2</span>
+      <span style="font-size:11px;color:#aaa;font-weight:500;letter-spacing:0.03em;">v2.13.0-beta.3</span>
       <button class="drive-btn" id="driveBtn" onclick="handleDriveAuth()">
         <i class="ti ti-brand-google-drive"></i>
         <span id="driveBtnText">Conectar Drive</span>
@@ -381,6 +381,7 @@ tr:last-child td { border-bottom: none; }
 <script src="sync/journal-workspace.js"></script>
 <script>
 const CLIENT_ID = '906920921997-8db6mc841ls32ucitrtdavglqu64j16e.apps.googleusercontent.com';
+const BETA_CLIENT_ID = '126073387641-pl8r699niabt6g4j542dvjsroaouh2a7.apps.googleusercontent.com';
 const SCOPES = 'https://www.googleapis.com/auth/drive.file';
 const DRIVE_FILE_NAME = 'crypto_tracker_data.json';
 const DRIVE_FOLDER_NAME = 'CryptoTracker';
@@ -1848,7 +1849,7 @@ function handleDriveAuth() {
   }
   if (!window.google) { showToast('Google aún cargando, espera un momento...'); setTimeout(handleDriveAuth, 1500); return; }
   tokenClient = google.accounts.oauth2.initTokenClient({
-    client_id: CLIENT_ID,
+    client_id: journalMode ? BETA_CLIENT_ID : CLIENT_ID,
     scope: SCOPES,
     callback: async (resp) => {
       if (resp.error) { showToast('Error al conectar: ' + resp.error); return; }
