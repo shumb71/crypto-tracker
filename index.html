@@ -6,7 +6,7 @@
   <meta http-equiv="Expires" content="0">
   <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Crypto Portfolio Tracker v2.14.0-beta.2</title>
+<title>Crypto Portfolio Tracker v2.14.0-beta.3</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -212,6 +212,15 @@ tr:last-child td { border-bottom: none; }
 .sg-ind-adx + .sg-ind-axis span:last-child { transform:none; }
 .sg-ind-scale { color:#52616c; font-size:11px; }
 @media (max-width:640px) { .sg-indicators { grid-template-columns:1fr; } }
+.sg-expand-label { margin-right:6px; }
+.sg-summary-items { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; font-size:12px; font-weight:400; }
+.sg-summary-chip { border:1px solid #dae4ea; border-radius:5px; padding:4px 7px; }
+.sg-glossary-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.sg-glossary-grid > details { margin:0; border:1px solid #dae4ea; border-radius:6px; padding:8px; background:#f8fbfc; }
+.an-actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+.an-actions .an-btn { width:auto; padding:0 16px; }
+.an-actions progress { width:min(260px,100%); height:12px; accent-color:#315f76; }
+@media (max-width:540px) { .sg-glossary-grid { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
@@ -220,7 +229,7 @@ tr:last-child td { border-bottom: none; }
     <h1>Crypto Portfolio Tracker</h1>
     <div class="header-right">
       <div class="sync-bar" id="syncBar"><span class="live-dot"></span>Conectando...</div>
-      <span style="font-size:11px;color:#aaa;font-weight:500;letter-spacing:0.03em;">v2.14.0-beta.2</span>
+      <span style="font-size:11px;color:#aaa;font-weight:500;letter-spacing:0.03em;">v2.14.0-beta.3</span>
       <button class="drive-btn" id="driveBtn" onclick="handleDriveAuth()">
         <i class="ti ti-brand-google-drive"></i>
         <span id="driveBtnText">Conectar Drive</span>
@@ -384,9 +393,12 @@ tr:last-child td { border-bottom: none; }
     <div id="sgContenido"></div>
     <div class="card">
       <div class="card-title" style="margin-bottom:6px;">Análisis manual · 15m, 30m, 1h, 4h y diario</div>
-      <button class="sp-btn an-btn" id="anBtn" onclick="anAnalizar()"><i class="ti ti-player-play"></i> Analizar ahora</button>
-      <div class="small muted" id="anEstado" style="margin-top:6px;"></div>
-      <div class="small muted" style="margin-top:4px;">15m, 30m, 1h, 4h y diario, calculados ahora con velas ya cerradas y el mismo motor que el bot. El resumen pesa sobre todo 4h y diario; 15m y 30m tienen mucho ruido y no se probaron en el backtest. No es una recomendación de compra o venta.</div>
+      <div class="an-actions">
+        <button class="sp-btn an-btn" id="anBtn" onclick="anAnalizar()"><i class="ti ti-player-play"></i> Analizar ahora</button>
+        <progress id="anProgress" aria-label="Activos procesados" hidden></progress>
+      </div>
+      <div class="small muted" id="anEstado" role="status" style="margin-top:6px;"></div>
+      <div class="small muted" style="margin-top:4px;">Usa velas cerradas y da más peso a 4h y diario. Los marcos de 15m y 30m quedan fuera del backtest actual.</div>
     </div>
     <div id="anContenido"></div>
   </div>
@@ -3167,8 +3179,37 @@ const SG_GLOSARIO = [
 ];
 function sgGlosario() {
   const items = SG_GLOSARIO.map(g => `<details class="sg-det sg-gl"><summary>${sgEsc(g[0])}</summary><div>${sgEsc(g[1])}</div></details>`).join('');
-  return sgCard('Glosario: ¿qué es cada cosa?', '', items +
+  return sgCard('Glosario: ¿qué es cada cosa?', '', '<div class="sg-glossary-grid">' + items + '</div>' +
     '<div class="small" style="margin-top:8px;"><a href="#" onclick="sgIrConceptos();return false;">Más teoría en la pestaña Conceptos →</a></div>');
+}
+
+function sgExpandable(title, preview, body) {
+  return `<details class="card sg-expand">
+    <summary><span class="sg-expand-label">${title}</span>${preview}</summary>
+    ${body}
+  </details>`;
+}
+
+function sgFactorPreview(a) {
+  const main = (a.porques.bloques || [])
+    .filter(block => Number.isFinite(block.aporta) && block.aporta !== 0)
+    .sort((left, right) => Math.abs(right.aporta) - Math.abs(left.aporta)).slice(0, 3);
+  return main.length ? `<span class="sg-summary-items">${main.map(block =>
+    `<span class="sg-summary-chip ${block.aporta > 0 ? 'sg-g' : 'sg-r'}">
+      ${sgEsc(block.titulo)} <b>${block.aporta > 0 ? '+' : '−'}${sgNum(Math.abs(block.aporta), 2)}</b></span>`
+  ).join('')}</span>` : '';
+}
+
+function sgStrategyPreview(strategy) {
+  if (!strategy) return '';
+  const entry = strategy.entrada_long;
+  const zones = strategy.zonas_no_operables;
+  const checks = strategy.checklist;
+  return `<span class="sg-summary-items">
+    ${entry ? `<span class="sg-summary-chip sg-n">Entrada <b>${sgEsc(entry.cumple)}/${sgEsc(entry.total)}</b></span>` : ''}
+    ${zones ? `<span class="sg-summary-chip ${zones.activas ? 'sg-t-amb' : 'sg-n'}">Zonas de cautela <b>${sgEsc(zones.activas)}</b></span>` : ''}
+    ${checks ? `<span class="sg-summary-chip sg-n">Comprobaciones automáticas <b>${sgEsc(checks.auto_ok)}/${sgEsc(checks.auto_total)}</b></span>` : ''}
+  </span>`;
 }
 
 function sgDetalleHtml() {
@@ -3195,10 +3236,13 @@ function sgDetalleHtml() {
   const grade = Number.isFinite(a.nota) ? ' · ' + sgNum(a.nota) + '/10' : '';
   const guide = a.guia?.horizonte ? `<p class="small muted">${sgEsc(a.guia.uso)}
     · Horizonte: ${sgEsc(a.guia.horizonte)}. En caídas: ${sgEsc(a.guia.accion_caidas)}.</p>` : '';
-  return overview + `<details class="card sg-expand"><summary>¿Por qué esta lectura?${grade}</summary>
-    ${guide}${sgCardNota(a)}${sgCardTendencia(a)}${sgCardEscenarios(a)}
-    </details><details class="card sg-expand"><summary>Estrategia y checklist</summary>${sgCardEstrategia(a)}</details>
-    <details class="card sg-expand"><summary>Glosario de indicadores</summary>${sgGlosario()}</details>`;
+  return overview +
+    sgExpandable('¿Por qué esta lectura?' + grade, sgFactorPreview(a),
+      guide + sgCardNota(a) + sgCardTendencia(a) + sgCardEscenarios(a)) +
+    sgExpandable('Estrategia y checklist', sgStrategyPreview(a.estrategia), sgCardEstrategia(a)) +
+    sgExpandable('Glosario de indicadores',
+      '<span class="sg-summary-items"><span class="sg-summary-chip sg-n">RSI</span><span class="sg-summary-chip sg-n">ADX</span><span class="sg-summary-chip sg-n">EMA</span><span class="sg-summary-chip sg-n">Squeeze</span></span>',
+      sgGlosario());
 }
 
 // ===================== ANÁLISIS AL MOMENTO (v2.12) =====================
@@ -3209,6 +3253,7 @@ const AN_RAW = 'https://raw.githubusercontent.com/shumb71/crypto-tracker/main/si
 const AN_TFS = [['15m', '15m'], ['30m', '30m'], ['1h', '1h'], ['4h', '4h'], ['1d', 'D']];
 const AN_PESOS = { '15m': 0.05, '30m': 0.10, '1h': 0.15, '4h': 0.35, '1d': 0.35 };
 const AN_SIN_PAR = ['USDT', 'EUR'];
+let anCompleted = 0, anTotal = 0;
 let anRes = {}, anSym = null, anTf = '4h', anBusy = false, anHora = null, anFallos = [], anWorker = null, anMsg = '';
 
 const AN_WORKER = `
@@ -3287,6 +3332,7 @@ async function anAnalizar() {
   if (anBusy) return;
   anBusy = true; anRes = {}; anFallos = []; anHora = null;
   const lista = symbols.filter(s => !AN_SIN_PAR.includes(s));
+  anCompleted = 0; anTotal = lista.length;
   if (!lista.includes(anSym)) anSym = null;
   try {
     anMsg = 'Preparando el motor (la primera vez tarda unos segundos)…'; anRender();
@@ -3303,6 +3349,7 @@ async function anAnalizar() {
         r.precio = datos[0].precio;
         anRes[sym] = r;
       } catch (e) { anFallos.push(sym + ': ' + ((e && e.message) || e)); }
+      anCompleted++;
     }
     anHora = new Date();
     anMsg = '';
@@ -3352,13 +3399,17 @@ function anDetalle(sym) {
       <span><span class="muted">EMA 55:</span> ${sgPrecio(a.ema55)}</span>
       ${z.poc ? `<span><span class="muted">POC aprox.:</span> ${sgPrecio(z.poc)}</span>` : ''}</div>`);
   }
-  return h + sgCardNota(a) + sgCardTendencia(a) + sgCardEscenarios(a) + sgCardEstrategia(a, sym + '|' + anTf);
+  return h + sgIndicators(a) + sgCardNota(a) + sgCardTendencia(a) + sgCardEscenarios(a) + sgCardEstrategia(a, sym + '|' + anTf);
 }
 
 function anRender() {
   const box = document.getElementById('anContenido'), est = document.getElementById('anEstado'), btn = document.getElementById('anBtn');
   if (!box) return;
   btn.disabled = anBusy;
+  const progress = document.getElementById('anProgress');
+  progress.hidden = !anBusy || anTotal === 0;
+  progress.max = Math.max(1, anTotal);
+  progress.value = anCompleted;
   const fallos = anFallos.length ? `<br><span class="red">Sin analizar: ${sgEsc(anFallos.join(' · '))}</span>` : '';
   est.innerHTML = sgEsc(anMsg || (anHora ? 'Analizado a las ' + anHora.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) + ' · toca una moneda para ver los porqués' : '')) + fallos;
   box.innerHTML = Object.keys(anRes)

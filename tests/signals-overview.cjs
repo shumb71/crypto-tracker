@@ -6,7 +6,7 @@ const vm = require('node:vm');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const script = html.split('<script>')[1].split('</script>')[0]
   .replace(/^loadData\(\);[\s\S]*?^setInterval\(fetchFng, 3600000\);/m, '');
-const elements = Object.fromEntries(['sgContenido', 'sgEstado'].map(id => [id, {}]));
+const elements = Object.fromEntries(['sgContenido', 'sgEstado', 'anContenido', 'anEstado', 'anBtn', 'anProgress'].map(id => [id, {}]));
 const fixture = {
   generado: 'invalid',
   senales: {
@@ -19,7 +19,7 @@ const fixture = {
           tendencia: { estado: 'agotandose', dir: 1, adx: 18.5 },
           tendencia_explicada: { resumen: 'Impulso < débil' },
           escenarios: [{ tipo: 'debilita', cuando: 'Pierde soporte', entonces: 'Revisar' }],
-          porques: { bloques: [] }
+          porques: { bloques: [{ titulo: "Tendencia", aporta: -.22, valor: -.5, peso: .44 }] }
         },
         '1d': { cierre: 140, tendencia: { estado: 'lateral', dir: 1 } }
       }
@@ -47,6 +47,14 @@ run(script);
   assert.match(elements.sgContenido.innerHTML, /Fuerza baja/);
   assert.match(elements.sgContenido.innerHTML, /\+20,00 %/);
   assert.match(elements.sgContenido.innerHTML, /¿Por qué esta lectura\?/);
+  assert.match(elements.sgContenido.innerHTML, /Tendencia <b>−0,22<\/b>/);
+  assert.match(run('sgStrategyPreview({ salida: {}, entrada_long: { cumple: 2, total: 4 } })'), /Entrada <b>2\/4/);
+  run('anBusy = true; anTotal = 3; anCompleted = 1; anRender()');
+  assert.equal(elements.anProgress.hidden, false);
+  assert.equal(elements.anProgress.value, 1);
+  assert.equal(elements.anProgress.max, 3);
+  run('anBusy = false; anRender()');
+  assert.equal(elements.anProgress.hidden, true);
   assert.match(elements.sgEstado.innerHTML, /Hora de actualización desconocida/);
   run("sgSetTf('1d')");
   assert.match(elements.sgContenido.innerHTML, /<h2>En rango<\/h2>/);

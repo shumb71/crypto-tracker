@@ -59,3 +59,9 @@ La prueba visual con Chromium local quedó bloqueada porque el lanzador está in
 - RSI con escala 0–100 y referencias 30, 50 y 70. ADX con referencias 20 y 25 para leer fuerza sin atribuir dirección al indicador. El cierre frente a la EMA 55 se expresa como distancia porcentual en una escala centrada en cero.
 - Las tarjetas usan valores de la temporalidad seleccionada. Si falta un indicador, el panel lo indica y omite el marcador. No se cambió el motor.
 - Pasaron las cinco suites automatizadas. La revisión visual se hará en la beta. Producción no se modifica.
+
+## v2.14.0-beta.3 · Resúmenes de señales y análisis manual
+
+- Los desplegables muestran los factores que más pesan en la nota, las reglas de entrada, las zonas de cautela y los avances del checklist. El glosario se presenta en tarjetas.
+- El análisis manual muestra el avance por activo e incorpora las tarjetas RSI, ADX y EMA 55 en el detalle de su temporalidad.
+- Pasaron las cinco suites automatizadas, incluidas las pruebas de resúmenes y progreso. Producción no se modifica.
