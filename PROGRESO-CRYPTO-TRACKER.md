@@ -35,3 +35,9 @@ La prueba visual con Chromium local quedó bloqueada porque el lanzador está in
 - La beta.2 añade «Prueba de sincronización entre dispositivos». Usa un historial local propio y la carpeta de Drive «CryptoTracker Sync Test». Conectar carga el historial de prueba; «Sincronizar ahora» envía los cambios locales. Para evitar carpetas duplicadas, conectar primero un dispositivo y luego el segundo.
 - Si hay un conflicto, se muestran las versiones completas con sus recuentos y saldos. La selección requiere confirmación, comprueba que las revisiones siguen vigentes y crea una nueva revisión. Se conserva una copia local previa. Evitar mezclar dos cambios spot automáticamente hasta contar con el libro contable.
 - Pasaron las suites de historial, conciliación, transporte y dos dispositivos simulados. Queda la prueba real de OAuth con el origen exacto autorizado y un historial ficticio. No se despliega en producción.
+
+## v2.13.0 · Protección del historial en producción
+
+- Se conserva el archivo y la clave local habituales. Si la copia en Drive difiere y la app no puede acreditar que el historial local está al día, suspende la escritura y conserva el original.
+- Copias verificables, restauración aislada, guardado inmediato y renderizado seguro de notas.
+- El usuario comprobó Drive en ambos sentidos en dos sesiones de la beta y restauró en local la copia más reciente del navegador. Drive de producción iba por detrás. No se migran datos en esta publicación. El modo de sincronización por revisiones permanece disponible en la rama beta con su cliente OAuth de pruebas.

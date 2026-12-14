@@ -6,7 +6,7 @@
   <meta http-equiv="Expires" content="0">
   <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Crypto Portfolio Tracker v2.13.0-beta.3</title>
+<title>Crypto Portfolio Tracker v2.13.0</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -177,7 +177,7 @@ tr:last-child td { border-bottom: none; }
     <h1>Crypto Portfolio Tracker</h1>
     <div class="header-right">
       <div class="sync-bar" id="syncBar"><span class="live-dot"></span>Conectando...</div>
-      <span style="font-size:11px;color:#aaa;font-weight:500;letter-spacing:0.03em;">v2.13.0-beta.3</span>
+      <span style="font-size:11px;color:#aaa;font-weight:500;letter-spacing:0.03em;">v2.13.0</span>
       <button class="drive-btn" id="driveBtn" onclick="handleDriveAuth()">
         <i class="ti ti-brand-google-drive"></i>
         <span id="driveBtnText">Conectar Drive</span>
@@ -195,7 +195,7 @@ tr:last-child td { border-bottom: none; }
     <p id="backupStatus" role="status"></p>
     <a id="exitBackup" href="" hidden>Volver al historial principal</a>
   </details>
-  <details class="card" id="journalPanel">
+  <details class="card" id="journalPanel" hidden>
     <summary>Prueba de sincronización entre dispositivos</summary>
     <p id="journalStatus" role="status"></p>
     <a id="journalEntry" href="?historial=sincronizacion">Abrir espacio de prueba</a>
@@ -404,7 +404,8 @@ let driveFileId = null;
 let saveTimer = null;
 let tokenClient = null;
 const backupWorkspace = new URLSearchParams(location.search).get('historial') === 'copia';
-const journalMode = new URLSearchParams(location.search).get('historial') === 'sincronizacion';
+const journalAvailable = ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
+const journalMode = journalAvailable && new URLSearchParams(location.search).get('historial') === 'sincronizacion';
 const storageKey = journalMode ? 'crypto_tracker_v2_sync_test'
   : backupWorkspace ? 'crypto_tracker_v2_backup_workspace' : 'crypto_tracker_v2';
 let storageProtected = false;
@@ -2220,6 +2221,7 @@ function scheduleSave() {
 }
 
 function loadData() {
+  if (journalAvailable) document.getElementById('journalPanel').hidden = false;
   if (journalMode) {
     document.getElementById('journalPanel').open = true;
     const entry = document.getElementById('journalEntry');
