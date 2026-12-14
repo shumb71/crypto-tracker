@@ -6,7 +6,7 @@
   <meta http-equiv="Expires" content="0">
   <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Crypto Portfolio Tracker v2.13.1</title>
+<title>Crypto Portfolio Tracker v2.14.0-beta.1</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -169,6 +169,28 @@ tr:last-child td { border-bottom: none; }
 .an-luces { display:grid; grid-template-columns:repeat(5,1fr); gap:4px; margin:6px 0; text-align:center; }
 .an-luces .sg-pill { display:block; padding:3px 0; }
 @media (max-width:560px) { .sg-big { font-size:20px; } .sg-ico { width:22px; } }
+.sg-controls { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+.sg-controls button { min-height:36px; }
+.sg-controls small { margin-left:4px; opacity:.8; }
+.sg-overview { border:1px solid #cddae0; background:#f6fafc; }
+.sg-overview-header { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; color:#4b6171; }
+.sg-overview h2 { font-size:clamp(20px,4vw,28px); margin:8px 0; }
+.sg-overview p { line-height:1.5; }
+.sg-frames,.sg-scenarios { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-top:14px; }
+.sg-scenarios { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.sg-frame,.sg-scenarios > div { background:white; border:1px solid #dae4ea; border-radius:8px; padding:10px; text-align:left; }
+.sg-frame { height:auto; min-height:72px; display:flex; flex-direction:column; align-items:flex-start; gap:3px; white-space:normal; }
+.sg-frame.sel { outline:2px solid #244c63; outline-offset:-2px; }
+.sg-frame-side { font-weight:600; padding:2px 5px; border-radius:4px; }
+.sg-frame small,.sg-scenarios small { color:#536372; }
+.sg-scenarios p { margin:4px 0; }
+.sg-expand { margin-top:12px; }
+.sg-expand > summary { font-weight:600; cursor:pointer; padding:5px 0; }
+.sg-expand > .card { margin-top:10px; }
+@media (max-width:540px) {
+  .sg-frames { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .sg-scenarios { grid-template-columns:1fr; }
+}
 </style>
 </head>
 <body>
@@ -177,7 +199,7 @@ tr:last-child td { border-bottom: none; }
     <h1>Crypto Portfolio Tracker</h1>
     <div class="header-right">
       <div class="sync-bar" id="syncBar"><span class="live-dot"></span>Conectando...</div>
-      <span style="font-size:11px;color:#aaa;font-weight:500;letter-spacing:0.03em;">v2.13.1</span>
+      <span style="font-size:11px;color:#aaa;font-weight:500;letter-spacing:0.03em;">v2.14.0-beta.1</span>
       <button class="drive-btn" id="driveBtn" onclick="handleDriveAuth()">
         <i class="ti ti-brand-google-drive"></i>
         <span id="driveBtnText">Conectar Drive</span>
@@ -330,22 +352,22 @@ tr:last-child td { border-bottom: none; }
 
   <div id="senales" class="section">
     <div class="card">
-      <div class="card-title" style="margin-bottom:6px;">Análisis al momento (todas tus monedas)</div>
+      <div class="row" style="justify-content:space-between;margin-bottom:0;">
+        <div class="card-title" style="margin-bottom:0;">Señales automáticas · 1h, 4h, diario y semanal</div>
+        <button class="sp-btn" onclick="cargarSenales(true)"><i class="ti ti-refresh"></i> Actualizar</button>
+      </div>
+      <div class="small muted" id="sgEstado" style="margin-top:4px;"></div>
+      <div class="small muted" style="margin-top:4px;">Selecciona un activo y una temporalidad para revisar la tendencia y los escenarios.</div>
+    </div>
+    <div id="sgToken"></div>
+    <div id="sgContenido"></div>
+    <div class="card">
+      <div class="card-title" style="margin-bottom:6px;">Análisis manual · 15m, 30m, 1h, 4h y diario</div>
       <button class="sp-btn an-btn" id="anBtn" onclick="anAnalizar()"><i class="ti ti-player-play"></i> Analizar ahora</button>
       <div class="small muted" id="anEstado" style="margin-top:6px;"></div>
       <div class="small muted" style="margin-top:4px;">15m, 30m, 1h, 4h y diario, calculados ahora con velas ya cerradas y el mismo motor que el bot. El resumen pesa sobre todo 4h y diario; 15m y 30m tienen mucho ruido y no se probaron en el backtest. No es una recomendación de compra o venta.</div>
     </div>
     <div id="anContenido"></div>
-    <div class="card">
-      <div class="row" style="justify-content:space-between;margin-bottom:0;">
-        <div class="card-title" style="margin-bottom:0;">Señales del bot (BTC, ETH…)</div>
-        <button class="sp-btn" onclick="cargarSenales(true)"><i class="ti ti-refresh"></i> Actualizar</button>
-      </div>
-      <div class="small muted" id="sgEstado" style="margin-top:4px;"></div>
-      <div class="small muted" style="margin-top:4px;">Lectura automática de 1h, 4h, 1d y 1s con tu estrategia, explicada paso a paso. Es una ayuda para aprender y revisar, no una recomendación de compra o venta.</div>
-    </div>
-    <div id="sgToken"></div>
-    <div id="sgContenido"></div>
   </div>
 
   <div id="historial" class="section">
@@ -2894,7 +2916,10 @@ async function cargarSenales(force) {
     const d = await r.json();
     if (!d || !d.senales) throw new Error('el fichero no tiene el formato esperado');
     sgData = d; sgFetchedAt = Date.now();
-    if (!sgSym || !d.senales[sgSym]) sgSym = Object.keys(d.senales)[0] || null;
+    if (!sgSym || !Object.hasOwn(d.senales, sgSym)) {
+      const assets = Object.keys(d.senales);
+      sgSym = assets.find(symbol => sgBase(symbol) === 'BTC') || assets[0] || null;
+    }
   } catch (e) {
     sgError = (e && e.message) || String(e);
   }
@@ -2902,8 +2927,11 @@ async function cargarSenales(force) {
   sgRender();
 }
 function renderSenales() { cargarSenales(false); }
-function sgPick(sym) { sgSym = sym; sgRender(); }
-function sgSetTf(tf) { sgTf = tf; sgRender(); }
+function sgPick(sym) { sgSym = sym; sgRender(); sgFocusSelection('symbol'); }
+function sgSetTf(tf) { sgTf = tf; sgRender(); sgFocusSelection('frame'); }
+function sgFocusSelection(kind) {
+  document.querySelector(`#sgContenido button[data-${kind}][aria-pressed="true"]`)?.focus();
+}
 function sgIrConceptos() {
   const b = Array.from(document.querySelectorAll('.nav-btn')).find(x => x.textContent.indexOf('Conceptos') >= 0);
   if (b) showSection('conceptos', b);
@@ -2942,23 +2970,57 @@ function sgItem(it, modo, claveCheck) {
 }
 
 // ---------- bloques ----------
+const SG_READINGS = {
+  sana: 'Tendencia sostenida',
+  agotandose: 'Pierde impulso',
+  lateral: 'En rango',
+  ruptura: 'Ruptura confirmada',
+  ruptura_dudosa: 'Posible ruptura',
+  sin_tendencia: 'Sin tendencia clara',
+  sin_datos: 'Sin datos'
+};
+
 function sgResumenHtml() {
-  const cards = Object.keys(sgData.senales).map(sym => {
-    const s = sgData.senales[sym], g = s.global || {};
-    const pills = SG_TFS.map(t => {
-      const a = s.tf[t[0]];
-      if (!a) return '';
-      const te = a.tendencia;
-      const marca = te && te.estado === 'agotandose' ? ' 🪫' : te && te.estado === 'ruptura' ? ' 💥' : '';
-      return `<span class="sg-pill ${sgClase(a.score)}" title="${sgEsc(sgEstadoTxt(te))}">${t[1]} ${sgNum(a.nota)}${marca}</span>`;
-    }).join('');
-    return `<div class="sg-sym ${sym === sgSym ? 'sel' : ''}" data-symbol="${escapeHtml(sym)}" onclick="sgPick(this.dataset.symbol)">
-      <div class="row" style="justify-content:space-between;margin:0;"><b>${sgEsc(sgBase(sym))}</b>
-      <span class="muted small">${sgPrecio(s.precio)} $</span></div>
-      <div class="sg-big ${sgClase(g.score || 0)}">${sgNum(g.nota)}<span>/10</span> <small>${sgEsc((g.etiqueta || '').toLowerCase())}</small></div>
-      <div class="sg-pills">${pills}</div></div>`;
+  const buttons = Object.keys(sgData.senales).map(sym => {
+    const grade = sgData.senales[sym].global?.nota;
+    return `<button type="button" class="sp-btn ${sym === sgSym ? 'active' : ''}"
+      aria-pressed="${sym === sgSym}" data-symbol="${sgEsc(sym)}" onclick="sgPick(this.dataset.symbol)">
+      ${sgEsc(sgBase(sym))} ${Number.isFinite(grade) ? '<small>' + sgNum(grade) + '/10</small>' : ''}</button>`;
   }).join('');
-  return `<div class="sg-grid">${cards}</div>`;
+  return `<div class="sg-controls" role="group" aria-label="Activo">${buttons}</div>`;
+}
+
+function sgReading(a) {
+  const trend = a?.tendencia;
+  const direction = trend?.ruptura?.dir ?? trend?.dir;
+  const established = ['sana', 'agotandose', 'ruptura', 'ruptura_dudosa'].includes(trend?.estado);
+  const side = established && direction > 0 ? 'Alcista' : established && direction < 0 ? 'Bajista' : '';
+  const state = Object.hasOwn(SG_READINGS, trend?.estado) ? SG_READINGS[trend.estado] : 'Lectura sin estado';
+  return { side, state, tone: side === 'Alcista' ? 'sg-g' : side === 'Bajista' ? 'sg-r' : 'sg-n' };
+}
+
+function sgTimeframes(s) {
+  const frames = SG_TFS.map(([tf, label]) => {
+    const a = s.tf?.[tf];
+    const { side, state, tone } = sgReading(a);
+    return `<button type="button" class="sg-frame ${tf === sgTf ? 'sel' : ''}" aria-pressed="${tf === sgTf}"
+      data-frame="${tf}" onclick="sgSetTf(this.dataset.frame)">
+      <strong>${sgEsc(label)}</strong>
+      ${a ? `<span class="sg-frame-side ${tone}">${sgEsc(side || state)}</span>
+        ${side ? `<small>${sgEsc(state)}</small>` : ''}` : '<span class="muted">Sin datos</span>'}
+    </button>`;
+  }).join('');
+  return `<div class="sg-frames" role="group" aria-label="Temporalidades">${frames}</div>`;
+}
+
+function sgScenarioSummary(items) {
+  const primary = ['confirma', 'anula', 'debilita', 'vigila']
+    .map(type => items.find(item => item.tipo === type)).filter(Boolean).slice(0, 2);
+  if (!primary.length) return '';
+  return `<div class="sg-scenarios">${primary.map(item => `<div>
+    <strong>${sgEsc(SG_TIPOS[item.tipo][0])}</strong>
+    <p>${sgEsc(item.cuando)}</p>${item.entonces ? `<small>${sgEsc(item.entonces)}</small>` : ''}
+    </div>`).join('')}</div>`;
 }
 
 function sgCardNota(a) {
@@ -3039,21 +3101,31 @@ function sgGlosario() {
 
 function sgDetalleHtml() {
   const s = sgData.senales[sgSym];
-  if (!s) return '';
-  const tabs = SG_TFS.map(t => `<button class="sp-btn ${t[0] === sgTf ? 'active' : ''}" onclick="sgSetTf('${t[0]}')">${t[1]}</button>`).join('');
-  const a = s.tf[sgTf];
-  let h = `<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:4px;">
-    <div><b style="font-size:16px;">${sgEsc(sgBase(sgSym))}</b> <span class="muted">${sgPrecio(s.precio)} $</span></div>
-    <div class="row" style="margin:0;">${tabs}</div></div>`;
-  if (!a) return h + '<div class="muted small">Sin datos para esta temporalidad.</div></div>';
-  if (a.guia && a.guia.horizonte) {
-    h += `<div class="small muted">Según tu guía, el gráfico de ${sgEsc(sgNombreTf(sgTf))} sirve para: <b>${sgEsc(a.guia.uso)}</b> (horizonte ${sgEsc(a.guia.horizonte)}). En caídas: ${sgEsc(a.guia.accion_caidas)}.</div>`;
-  }
-  h += '</div>';
-  if (!a.porques) {
-    return h + '<div class="card muted small">El bot todavía no ha publicado los datos con explicaciones. Se actualizan solos en el próximo ciclo (unos 15 minutos); también puedes lanzarlo a mano en GitHub → Actions → «Señales cripto» → Run workflow.</div>';
-  }
-  return h + sgCardNota(a) + sgCardTendencia(a) + sgCardEscenarios(a) + sgCardEstrategia(a) + sgGlosario();
+  if (!s) return '<p class="card muted">No hay activos con señales publicadas.</p>';
+  const a = s.tf?.[sgTf];
+  const { side, state } = sgReading(a);
+  const title = a ? [side, state].filter(Boolean).join(' · ') : 'Sin datos para esta temporalidad';
+  const quote = sgSym.slice(sgBase(sgSym).length);
+  const price = Number.isFinite(a?.cierre) ? 'Cierre: ' + sgPrecio(a.cierre) + (quote ? ' ' + quote : '')
+    : 'Cierre sin datos';
+  const summary = a?.tendencia_explicada?.resumen;
+  const overview = `<section class="card sg-overview" aria-label="Lectura del activo">
+    <div class="sg-overview-header"><strong>${sgEsc(sgBase(sgSym))} · ${sgEsc(sgNombreTf(sgTf))}</strong>
+    <span>${sgEsc(price)}</span></div>
+    <h2>${sgEsc(title)}</h2>
+    ${summary ? `<p>${sgEsc(summary)}</p>` : ''}
+    ${sgTimeframes(s)}
+    ${sgScenarioSummary(a?.escenarios || [])}
+  </section>`;
+  if (!a) return overview;
+  if (!a.porques) return overview + '<p class="card muted">La señal está disponible, pero el bot aún no ha publicado su explicación.</p>';
+  const grade = Number.isFinite(a.nota) ? ' · ' + sgNum(a.nota) + '/10' : '';
+  const guide = a.guia?.horizonte ? `<p class="small muted">${sgEsc(a.guia.uso)}
+    · Horizonte: ${sgEsc(a.guia.horizonte)}. En caídas: ${sgEsc(a.guia.accion_caidas)}.</p>` : '';
+  return overview + `<details class="card sg-expand"><summary>¿Por qué esta lectura?${grade}</summary>
+    ${guide}${sgCardNota(a)}${sgCardTendencia(a)}${sgCardEscenarios(a)}
+    </details><details class="card sg-expand"><summary>Estrategia y checklist</summary>${sgCardEstrategia(a)}</details>
+    <details class="card sg-expand"><summary>Glosario de indicadores</summary>${sgGlosario()}</details>`;
 }
 
 // ===================== ANÁLISIS AL MOMENTO (v2.12) =====================
@@ -3257,11 +3329,15 @@ function sgRender() {
          <div class="small muted" style="margin-top:6px;">Comprueba tu conexión o que el workflow «Señales cripto» haya publicado datos en la rama signals-data de GitHub.</div></div>`;
     return;
   }
-  const min = Math.max(0, Math.round((Date.now() - Date.parse(sgData.generado)) / 60000));
-  const viejo = min > 45;
+  const generated = Date.parse(sgData.generado);
+  const min = Math.max(0, Math.floor((Date.now() - generated) / 60000));
+  const old = min > 45;
+  const freshness = !Number.isFinite(min) ? 'Hora de actualización desconocida'
+    : min === 0 ? 'Actualizadas hace menos de un minuto'
+    : `Actualizadas hace ${min < 90 ? min + ' min' : sgNum(min / 60, 1) + ' h'}`;
   est.innerHTML = (sgFetching ? 'Actualizando… · ' : '') +
-    `<span class="${viejo ? 'red' : ''}">Datos de hace ${min < 90 ? min + ' min' : sgNum(min / 60, 1) + ' h'}${viejo ? ' (el bot parece parado)' : ''}</span>` +
-    (sgError ? ` · <span class="red">no se pudo actualizar (${sgEsc(sgError)})</span>` : '');
+    `<span class="${old ? 'red' : ''}">${freshness}${old ? ' · Datos atrasados' : ''}</span>` +
+    (sgError ? ` · <span class="red">No se pudo actualizar (${sgEsc(sgError)})</span>` : '');
   box.innerHTML = sgResumenHtml() + sgDetalleHtml();
 }
 

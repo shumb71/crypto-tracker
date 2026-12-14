@@ -46,3 +46,10 @@ La prueba visual con Chromium local quedó bloqueada porque el lanzador está in
 
 - La comparación conserva el orden de las operaciones y demás listas, e ignora el orden de las propiedades de los objetos y la hora del último guardado.
 - Las referencias de sincronización guardadas por v2.13.0 siguen siendo legibles. Las diferencias reales de saldo u operaciones mantienen la protección contra sobrescrituras.
+
+## v2.14.0-beta.1 · Lectura visual de señales
+
+- Señales automáticas arriba y análisis manual en un bloque separado. BTC en 4 h es la selección inicial cuando está disponible.
+- Resumen con dirección, estado, cierre de la temporalidad, escenarios principales y antigüedad de los datos. Las temporalidades se pueden seleccionar desde la misma tarjeta.
+- Datos técnicos, guía, checklist y glosario plegables. Se conserva el cálculo y la fuente de señales. El gráfico anotado queda pendiente.
+- Comprobado con pruebas automatizadas de selección, tendencia, escenarios y datos ausentes, además de las pruebas anteriores. Pendiente revisión visual en la beta. Producción no se modifica.

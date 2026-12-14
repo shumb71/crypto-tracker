@@ -1,0 +1,53 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const script = html.split('<script>')[1].split('</script>')[0]
+  .replace(/^loadData\(\);[\s\S]*?^setInterval\(fetchFng, 3600000\);/m, '');
+const elements = Object.fromEntries(['sgContenido', 'sgEstado'].map(id => [id, {}]));
+const fixture = {
+  generado: 'invalid',
+  senales: {
+    ETHUSDT: { tf: {} },
+    BTCUSDT: {
+      global: { nota: 6 }, precio: 123,
+      tf: {
+        '4h': {
+          nota: 6, cierre: 120, score: .2,
+          tendencia: { estado: 'agotandose', dir: 1 },
+          tendencia_explicada: { resumen: 'Impulso < débil' },
+          escenarios: [{ tipo: 'debilita', cuando: 'Pierde soporte', entonces: 'Revisar' }],
+          porques: { bloques: [] }
+        },
+        '1d': { cierre: 140, tendencia: { estado: 'lateral', dir: 1 } }
+      }
+    }
+  }
+};
+const context = vm.createContext({
+  URLSearchParams, location: { search: '' },
+  document: { getElementById: id => elements[id] || null, querySelector: () => null },
+  fetch: async () => ({ ok: true, json: async () => fixture })
+});
+const run = source => vm.runInContext(source, context);
+run(script);
+
+(async () => {
+  await run('cargarSenales(true)');
+  assert.equal(run('sgSym'), 'BTCUSDT');
+  assert.match(elements.sgContenido.innerHTML, /Alcista · Pierde impulso/);
+  assert.match(elements.sgContenido.innerHTML, /Cierre: 120,0 USDT/);
+  assert.match(elements.sgContenido.innerHTML, /Impulso &lt; débil/);
+  assert.match(elements.sgContenido.innerHTML, /Pierde soporte/);
+  assert.match(elements.sgContenido.innerHTML, /¿Por qué esta lectura\?/);
+  assert.match(elements.sgEstado.innerHTML, /Hora de actualización desconocida/);
+  run("sgSetTf('1d')");
+  assert.match(elements.sgContenido.innerHTML, /<h2>En rango<\/h2>/);
+  run("sgSetTf('1w')");
+  assert.match(elements.sgContenido.innerHTML, /Sin datos para esta temporalidad/);
+  run("sgPick('ETHUSDT')");
+  assert.match(elements.sgContenido.innerHTML, /ETH · 1s/);
+  console.log('Señales: activo inicial, temporalidades, escenarios y datos ausentes OK.');
+})().catch(error => { console.error(error); process.exitCode = 1; });
