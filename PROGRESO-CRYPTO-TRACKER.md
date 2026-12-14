@@ -41,3 +41,8 @@ La prueba visual con Chromium local quedó bloqueada porque el lanzador está in
 - Se conserva el archivo y la clave local habituales. Si la copia en Drive difiere y la app no puede acreditar que el historial local está al día, suspende la escritura y conserva el original.
 - Copias verificables, restauración aislada, guardado inmediato y renderizado seguro de notas.
 - El usuario comprobó Drive en ambos sentidos en dos sesiones de la beta y restauró en local la copia más reciente del navegador. Drive de producción iba por detrás. No se migran datos en esta publicación. El modo de sincronización por revisiones permanece disponible en la rama beta con su cliente OAuth de pruebas.
+
+## v2.13.1 · Comparación de copias de Drive
+
+- La comparación conserva el orden de las operaciones y demás listas, e ignora el orden de las propiedades de los objetos y la hora del último guardado.
+- Las referencias de sincronización guardadas por v2.13.0 siguen siendo legibles. Las diferencias reales de saldo u operaciones mantienen la protección contra sobrescrituras.

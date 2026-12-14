@@ -29,6 +29,7 @@ function browser(search = '') {
     fetch: async () => { throw new Error('Unmocked network request'); }
   });
   const run = code => vm.runInContext(code, context);
+  run(fs.readFileSync(path.join(__dirname, '..', 'sync', 'history-merge.js'), 'utf8'));
   run(script);
   run('showToast = alert; renderOpsTable = populateSymSelects = renderSymChips = refreshAll = () => {}');
   return { context, elements, messages, storage, run };
@@ -82,7 +83,11 @@ async function main() {
   assert.equal(app.run('driveReady'), false);
 
   const remote = JSON.parse(JSON.stringify(app.run('snapshot()')));
-  app.context.fetch = async () => response(remote);
+  const reverseFields = record => Object.fromEntries(Object.entries(record).reverse());
+  const reordered = reverseFields({
+    ...remote, lastSaved: '21:08:03', operations: remote.operations.map(reverseFields)
+  });
+  app.context.fetch = async () => response(reordered);
   await app.run('loadFromDrive()');
   assert.equal(app.run('driveReady'), true);
   app.run('saldoEUR = 20; scheduleSave()');
