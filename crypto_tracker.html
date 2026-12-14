@@ -6,7 +6,7 @@
   <meta http-equiv="Expires" content="0">
   <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Crypto Portfolio Tracker v2.14.0-beta.3</title>
+<title>Crypto Portfolio Tracker v2.14.0-beta.4</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -221,6 +221,12 @@ tr:last-child td { border-bottom: none; }
 .an-actions .an-btn { width:auto; padding:0 16px; }
 .an-actions progress { width:min(260px,100%); height:12px; accent-color:#315f76; }
 @media (max-width:540px) { .sg-glossary-grid { grid-template-columns:1fr; } }
+.sg-scenario-heading { margin-top:16px; font-size:16px; }
+.sg-scenario-rule { margin-top:8px; }
+.sg-scenario-rule b { color:#244c63; }
+.sg-scenario-rule p { margin:2px 0 8px; }
+.sg-scenario-result { border-top:1px solid #dae4ea; padding-top:8px; }
+.sg-ind-meaning { display:block; margin-top:8px; color:#465765; line-height:1.45; }
 </style>
 </head>
 <body>
@@ -229,7 +235,7 @@ tr:last-child td { border-bottom: none; }
     <h1>Crypto Portfolio Tracker</h1>
     <div class="header-right">
       <div class="sync-bar" id="syncBar"><span class="live-dot"></span>Conectando...</div>
-      <span style="font-size:11px;color:#aaa;font-weight:500;letter-spacing:0.03em;">v2.14.0-beta.3</span>
+      <span style="font-size:11px;color:#aaa;font-weight:500;letter-spacing:0.03em;">v2.14.0-beta.4</span>
       <button class="drive-btn" id="driveBtn" onclick="handleDriveAuth()">
         <i class="ti ti-brand-google-drive"></i>
         <span id="driveBtnText">Conectar Drive</span>
@@ -2891,10 +2897,6 @@ const SG_ESTADOS = {
   ruptura: ['💥', 'ruptura confirmada'], ruptura_dudosa: ['❔', 'posible ruptura'],
   sin_tendencia: ['·', 'sin tendencia'], sin_datos: ['·', 'sin datos']
 };
-const SG_TIPOS = {
-  confirma: ['Confirmaría', 'sg-t-ind'], anula: ['Anularía', 'sg-t-red'],
-  vigila: ['Mientras tanto', 'sg-t-gris'], debilita: ['Debilitaría', 'sg-t-amb']
-};
 let sgData = null, sgSym = null, sgTf = '4h', sgFetching = false, sgFetchedAt = 0, sgError = '';
 
 function sgEsc(s) {
@@ -3046,7 +3048,7 @@ function sgTimeframes(s) {
   return `<div class="sg-frames" role="group" aria-label="Temporalidades">${frames}</div>`;
 }
 
-function sgIndicator({ label, value, reading, marker, ticks, style = '', scale = '0 a 100' }) {
+function sgIndicator({ label, value, reading, marker, ticks, style = '', scale = '0 a 100', meaning = '' }) {
   const chart = marker === null ? '' : `<div class="sg-ind-chart" aria-hidden="true">
     <div class="sg-ind-track ${style}">
       ${ticks.map(tick => `<span class="sg-ind-tick" style="left:${tick.position}%"></span>`).join('')}
@@ -3057,17 +3059,17 @@ function sgIndicator({ label, value, reading, marker, ticks, style = '', scale =
     </div><span class="sg-ind-scale">Escala ${scale}</span>`;
   return `<article class="sg-indicator">
     <div class="sg-ind-header"><strong>${label}</strong><span>${value}</span></div>
-    <p>${reading}</p>${chart}</article>`;
+    <p>${reading}</p>${chart}${marker !== null && meaning ? `<small class="sg-ind-meaning">${meaning}</small>` : ''}</article>`;
 }
 
 function sgIndicators(a) {
   if (!a) return '';
   const validIndex = value => Number.isFinite(value) && value >= 0 && value <= 100;
-  const index = (label, value, reading, thresholds, style) => sgIndicator({
+  const index = (label, value, reading, thresholds, style, meaning) => sgIndicator({
     label, value: validIndex(value) ? sgNum(value) : '—',
     reading: validIndex(value) ? reading : 'Sin datos en esta temporalidad',
     marker: validIndex(value) ? value : null,
-    ticks: thresholds.map(position => ({ position, label: position })), style
+    ticks: thresholds.map(position => ({ position, label: position })), style, meaning
   });
   const rsi = a.rsi;
   const adx = a.tendencia?.adx;
@@ -3088,23 +3090,52 @@ function sgIndicators(a) {
     marker: validDistance ? 50 + 50 * distance / span : null,
     ticks: [{ position: 2, label: '−' + span + '%' }, { position: 50, label: '0%' },
       { position: 98, label: '+' + span + '%' }],
-    style: 'sg-ind-ema', scale: '±' + span + '%'
+    style: 'sg-ind-ema', scale: '±' + span + '%',
+    meaning: 'Si la vela cierra al otro lado de la media, cambia la posición del precio frente a ella. El giro requiere más confirmación.'
   });
   return `<div class="sg-indicators" aria-label="Indicadores de la temporalidad">
-    ${index('RSI · impulso', rsi, rsiReading, [30, 50, 70], 'sg-ind-rsi')}
-    ${index('ADX · fuerza', adx, adxReading, [20, 25], 'sg-ind-adx')}
+    ${index('RSI · impulso', rsi, rsiReading, [30, 50, 70], 'sg-ind-rsi',
+      'Si cruza 50 hacia arriba, gana peso el impulso comprador. Si cruza hacia abajo, gana peso el vendedor.')}
+    ${index('ADX · fuerza', adx, adxReading, [20, 25], 'sg-ind-adx',
+      'Si sube desde menos de 20 hasta 25 o más, la tendencia muestra más fuerza. La dirección se lee en el precio.')}
     ${ema}
   </div>`;
 }
 
-function sgScenarioSummary(items) {
-  const primary = ['confirma', 'anula', 'debilita', 'vigila']
-    .map(type => items.find(item => item.tipo === type)).filter(Boolean).slice(0, 2);
-  if (!primary.length) return '';
-  return `<div class="sg-scenarios">${primary.map(item => `<div>
-    <strong>${sgEsc(SG_TIPOS[item.tipo][0])}</strong>
-    <p>${sgEsc(item.cuando)}</p>${item.entonces ? `<small>${sgEsc(item.entonces)}</small>` : ''}
-    </div>`).join('')}</div>`;
+const SG_PLAIN_OUTCOMES = {
+  sana: {
+    vigila: 'La tendencia actual sigue en pie.',
+    debilita: 'La tendencia empieza a dar señales de cansancio. Todavía puede continuar.'
+  },
+  agotandose: {
+    confirma: 'Hay confirmación del giro según las reglas de la estrategia.',
+    anula: 'La tendencia anterior recupera fuerza y deja de encajar el aviso de agotamiento.'
+  },
+  lateral: { vigila: 'El precio sigue moviéndose entre el suelo y el techo del rango.' },
+  ruptura: { anula: 'La salida del rango falla.' },
+  ruptura_dudosa: {
+    confirma: 'La salida del rango queda confirmada según las reglas de la estrategia.',
+    anula: 'La salida del rango falla.'
+  },
+  sin_tendencia: { vigila: 'Empieza a haber una tendencia que merece seguimiento.' }
+};
+
+function sgScenarioRule(item, state) {
+  const outcomes = Object.hasOwn(SG_PLAIN_OUTCOMES, state) ? SG_PLAIN_OUTCOMES[state] : {};
+  const plain = Object.hasOwn(outcomes, item.tipo) ? outcomes[item.tipo] : item.entonces;
+  return `<div class="sg-scenario-rule">
+    <b>Si ocurre esto</b><p>${sgEsc(item.cuando)}</p>
+    <div class="sg-scenario-result"><b>Entonces la lectura sería</b><p>${sgEsc(plain)}</p></div>
+    ${plain !== item.entonces && item.entonces
+      ? `<details class="sg-det"><summary>Matiz de la estrategia</summary><p>${sgEsc(item.entonces)}</p></details>` : ''}
+  </div>`;
+}
+
+function sgScenarioSummary(a) {
+  const items = a?.escenarios || [];
+  if (!items.length) return '';
+  return `<h3 class="sg-scenario-heading">¿Qué tendría que pasar ahora?</h3>
+    <div class="sg-scenarios">${items.map(item => `<div>${sgScenarioRule(item, a.tendencia?.estado)}</div>`).join('')}</div>`;
 }
 
 function sgCardNota(a) {
@@ -3128,17 +3159,6 @@ function sgCardTendencia(a) {
   return sgCard('Estado de la tendencia', cab,
     `<div class="sg-txt" style="margin-bottom:6px;">${sgEsc(te.resumen)}</div>${filas}` +
     (filas ? '<div class="small muted" style="margin-top:8px;">Se avisa de «agotándose» cuando se cumplen al menos 2 de las 4 señales. La divergencia cuenta una sola vez aunque la vean el RSI y el Squeeze.</div>' : ''));
-}
-
-function sgCardEscenarios(a) {
-  const es = a.escenarios || [];
-  if (!es.length) return '';
-  const filas = es.map(x => {
-    const t = SG_TIPOS[x.tipo] || [x.tipo, 'sg-t-gris'];
-    return sgFila(`<span class="sg-tag ${t[1]}">${sgEsc(t[0])}</span>`, '',
-      `<div class="sg-txt"><b>Si:</b> ${sgEsc(x.cuando)}.<br><b>Entonces:</b> ${sgEsc(x.entonces)}</div>`);
-  }).join('');
-  return sgCard('Qué lo confirmaría o lo anularía', '', filas);
 }
 
 function sgCardEstrategia(a, claveBase) {
@@ -3229,7 +3249,7 @@ function sgDetalleHtml() {
     ${summary ? `<p>${sgEsc(summary)}</p>` : ''}
     ${sgTimeframes(s)}
     ${sgIndicators(a)}
-    ${sgScenarioSummary(a?.escenarios || [])}
+    ${sgScenarioSummary(a)}
   </section>`;
   if (!a) return overview;
   if (!a.porques) return overview + '<p class="card muted">La señal está disponible, pero el bot aún no ha publicado su explicación.</p>';
@@ -3238,7 +3258,7 @@ function sgDetalleHtml() {
     · Horizonte: ${sgEsc(a.guia.horizonte)}. En caídas: ${sgEsc(a.guia.accion_caidas)}.</p>` : '';
   return overview +
     sgExpandable('¿Por qué esta lectura?' + grade, sgFactorPreview(a),
-      guide + sgCardNota(a) + sgCardTendencia(a) + sgCardEscenarios(a)) +
+      guide + sgCardNota(a) + sgCardTendencia(a)) +
     sgExpandable('Estrategia y checklist', sgStrategyPreview(a.estrategia), sgCardEstrategia(a)) +
     sgExpandable('Glosario de indicadores',
       '<span class="sg-summary-items"><span class="sg-summary-chip sg-n">RSI</span><span class="sg-summary-chip sg-n">ADX</span><span class="sg-summary-chip sg-n">EMA</span><span class="sg-summary-chip sg-n">Squeeze</span></span>',
@@ -3399,7 +3419,7 @@ function anDetalle(sym) {
       <span><span class="muted">EMA 55:</span> ${sgPrecio(a.ema55)}</span>
       ${z.poc ? `<span><span class="muted">POC aprox.:</span> ${sgPrecio(z.poc)}</span>` : ''}</div>`);
   }
-  return h + sgIndicators(a) + sgCardNota(a) + sgCardTendencia(a) + sgCardEscenarios(a) + sgCardEstrategia(a, sym + '|' + anTf);
+  return h + sgIndicators(a) + sgScenarioSummary(a) + sgCardNota(a) + sgCardTendencia(a) + sgCardEstrategia(a, sym + '|' + anTf);
 }
 
 function anRender() {

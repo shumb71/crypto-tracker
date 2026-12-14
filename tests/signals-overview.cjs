@@ -18,7 +18,11 @@ const fixture = {
           nota: 6, cierre: 120, score: .2, rsi: 72.5, ema55: 100,
           tendencia: { estado: 'agotandose', dir: 1, adx: 18.5 },
           tendencia_explicada: { resumen: 'Impulso < débil' },
-          escenarios: [{ tipo: 'debilita', cuando: 'Pierde soporte', entonces: 'Revisar' }],
+          escenarios: [
+            { tipo: 'debilita', cuando: 'Pierde soporte', entonces: 'Revisar' },
+            { tipo: 'confirma', cuando: 'Cierra sobre el techo', entonces: 'Giro con confirmación' },
+            { tipo: 'confirma', cuando: 'Cierra bajo el suelo', entonces: 'Ruptura bajista' }
+          ],
           porques: { bloques: [{ titulo: "Tendencia", aporta: -.22, valor: -.5, peso: .44 }] }
         },
         '1d': { cierre: 140, tendencia: { estado: 'lateral', dir: 1 } }
@@ -40,7 +44,12 @@ run(script);
   assert.match(elements.sgContenido.innerHTML, /Alcista · Pierde impulso/);
   assert.match(elements.sgContenido.innerHTML, /Cierre: 120,0 USDT/);
   assert.match(elements.sgContenido.innerHTML, /Impulso &lt; débil/);
+  assert.match(elements.sgContenido.innerHTML, /Si ocurre esto/);
+  assert.match(elements.sgContenido.innerHTML, /Entonces la lectura sería/);
   assert.match(elements.sgContenido.innerHTML, /Pierde soporte/);
+  assert.match(elements.sgContenido.innerHTML, /Cierra sobre el techo/);
+  assert.match(elements.sgContenido.innerHTML, /Cierra bajo el suelo/);
+  assert.match(elements.sgContenido.innerHTML, /Si cruza 50 hacia arriba/);
   assert.match(elements.sgContenido.innerHTML, /72,5/);
   assert.match(elements.sgContenido.innerHTML, /Sobrecompra/);
   assert.match(elements.sgContenido.innerHTML, /18,5/);
