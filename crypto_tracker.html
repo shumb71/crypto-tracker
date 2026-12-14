@@ -6,7 +6,7 @@
   <meta http-equiv="Expires" content="0">
   <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Crypto Portfolio Tracker v2.14.0-beta.1</title>
+<title>Crypto Portfolio Tracker v2.14.0-beta.2</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -191,6 +191,27 @@ tr:last-child td { border-bottom: none; }
   .sg-frames { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .sg-scenarios { grid-template-columns:1fr; }
 }
+.sg-indicators { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:14px; }
+.sg-indicator { background:white; border:1px solid #dae4ea; border-radius:8px; padding:12px; }
+.sg-ind-header { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 10px; }
+.sg-ind-header > span { color:#244c63; font-size:18px; font-weight:700; font-variant-numeric:tabular-nums; }
+.sg-indicator p { color:#465765; font-size:13px; margin:4px 0 0; }
+.sg-ind-chart { margin:12px 5px 0; }
+.sg-ind-track { position:relative; height:8px; border-radius:6px; background:#e1eaf0; }
+.sg-ind-rsi { background:linear-gradient(90deg,#f9d9b5 30%,#e1eaf0 30%,#e1eaf0 70%,#f9d9b5 70%); }
+.sg-ind-adx { background:linear-gradient(90deg,#e1eaf0 20%,#e6d6b4 20%,#e6d6b4 25%,#c9e0e9 25%); }
+.sg-ind-ema { background:linear-gradient(90deg,#f1d9d5 50%,#d1e5ed 50%); }
+.sg-ind-tick { position:absolute; inset-block:0; border-left:1px solid #879aa8; }
+.sg-ind-marker { position:absolute; top:50%; width:12px; height:12px; border-radius:50%; border:2px solid white;
+  background:#23485b; box-shadow:0 0 0 1px #23485b; transform:translate(-50%,-50%); }
+.sg-ind-axis { position:relative; height:16px; margin-top:5px; color:#52616c; font-size:10px; }
+.sg-ind-axis span { position:absolute; transform:translateX(-50%); white-space:nowrap; }
+.sg-ind-axis span:first-child { transform:none; }
+.sg-ind-axis span:last-child { transform:translateX(-100%); }
+.sg-ind-adx + .sg-ind-axis span:first-child { transform:translateX(-100%); }
+.sg-ind-adx + .sg-ind-axis span:last-child { transform:none; }
+.sg-ind-scale { color:#52616c; font-size:11px; }
+@media (max-width:640px) { .sg-indicators { grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
@@ -199,7 +220,7 @@ tr:last-child td { border-bottom: none; }
     <h1>Crypto Portfolio Tracker</h1>
     <div class="header-right">
       <div class="sync-bar" id="syncBar"><span class="live-dot"></span>Conectando...</div>
-      <span style="font-size:11px;color:#aaa;font-weight:500;letter-spacing:0.03em;">v2.14.0-beta.1</span>
+      <span style="font-size:11px;color:#aaa;font-weight:500;letter-spacing:0.03em;">v2.14.0-beta.2</span>
       <button class="drive-btn" id="driveBtn" onclick="handleDriveAuth()">
         <i class="ti ti-brand-google-drive"></i>
         <span id="driveBtnText">Conectar Drive</span>
@@ -3013,6 +3034,57 @@ function sgTimeframes(s) {
   return `<div class="sg-frames" role="group" aria-label="Temporalidades">${frames}</div>`;
 }
 
+function sgIndicator({ label, value, reading, marker, ticks, style = '', scale = '0 a 100' }) {
+  const chart = marker === null ? '' : `<div class="sg-ind-chart" aria-hidden="true">
+    <div class="sg-ind-track ${style}">
+      ${ticks.map(tick => `<span class="sg-ind-tick" style="left:${tick.position}%"></span>`).join('')}
+      <span class="sg-ind-marker" style="left:${marker}%"></span>
+    </div>
+    <div class="sg-ind-axis">${ticks.map(tick =>
+      `<span style="left:${tick.position}%">${tick.label}</span>`).join('')}</div>
+    </div><span class="sg-ind-scale">Escala ${scale}</span>`;
+  return `<article class="sg-indicator">
+    <div class="sg-ind-header"><strong>${label}</strong><span>${value}</span></div>
+    <p>${reading}</p>${chart}</article>`;
+}
+
+function sgIndicators(a) {
+  if (!a) return '';
+  const validIndex = value => Number.isFinite(value) && value >= 0 && value <= 100;
+  const index = (label, value, reading, thresholds, style) => sgIndicator({
+    label, value: validIndex(value) ? sgNum(value) : '—',
+    reading: validIndex(value) ? reading : 'Sin datos en esta temporalidad',
+    marker: validIndex(value) ? value : null,
+    ticks: thresholds.map(position => ({ position, label: position })), style
+  });
+  const rsi = a.rsi;
+  const adx = a.tendencia?.adx;
+  const rsiReading = rsi >= 70 ? 'Sobrecompra' : rsi <= 30 ? 'Sobreventa'
+    : rsi > 50 ? 'Impulso comprador' : rsi < 50 ? 'Impulso vendedor' : 'Impulso equilibrado';
+  const adxReading = adx >= 25 ? 'Tendencia con fuerza' : adx < 20 ? 'Fuerza baja' : 'Fuerza intermedia';
+  const distance = Number.isFinite(a.cierre) && a.cierre > 0 && Number.isFinite(a.ema55) && a.ema55 > 0
+    ? (a.cierre / a.ema55 - 1) * 100 : null;
+  const validDistance = Number.isFinite(distance);
+  const displayedDistance = validDistance ? Math.round(distance * 100) / 100 : null;
+  const span = Math.max(5, Math.ceil(Math.abs(distance) / 5) * 5);
+  const ema = sgIndicator({
+    label: 'Precio frente a EMA 55', value: validDistance
+      ? (displayedDistance > 0 ? '+' : '') + sgNum(displayedDistance, 2) + ' %' : '—',
+    reading: !validDistance ? 'Sin datos en esta temporalidad'
+      : displayedDistance > 0 ? 'Cierre por encima de la media'
+      : displayedDistance < 0 ? 'Cierre por debajo de la media' : 'Cierre en la media',
+    marker: validDistance ? 50 + 50 * distance / span : null,
+    ticks: [{ position: 2, label: '−' + span + '%' }, { position: 50, label: '0%' },
+      { position: 98, label: '+' + span + '%' }],
+    style: 'sg-ind-ema', scale: '±' + span + '%'
+  });
+  return `<div class="sg-indicators" aria-label="Indicadores de la temporalidad">
+    ${index('RSI · impulso', rsi, rsiReading, [30, 50, 70], 'sg-ind-rsi')}
+    ${index('ADX · fuerza', adx, adxReading, [20, 25], 'sg-ind-adx')}
+    ${ema}
+  </div>`;
+}
+
 function sgScenarioSummary(items) {
   const primary = ['confirma', 'anula', 'debilita', 'vigila']
     .map(type => items.find(item => item.tipo === type)).filter(Boolean).slice(0, 2);
@@ -3115,6 +3187,7 @@ function sgDetalleHtml() {
     <h2>${sgEsc(title)}</h2>
     ${summary ? `<p>${sgEsc(summary)}</p>` : ''}
     ${sgTimeframes(s)}
+    ${sgIndicators(a)}
     ${sgScenarioSummary(a?.escenarios || [])}
   </section>`;
   if (!a) return overview;

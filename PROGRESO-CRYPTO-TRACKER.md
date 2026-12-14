@@ -53,3 +53,9 @@ La prueba visual con Chromium local quedó bloqueada porque el lanzador está in
 - Resumen con dirección, estado, cierre de la temporalidad, escenarios principales y antigüedad de los datos. Las temporalidades se pueden seleccionar desde la misma tarjeta.
 - Datos técnicos, guía, checklist y glosario plegables. Se conserva el cálculo y la fuente de señales. El gráfico anotado queda pendiente.
 - Comprobado con pruebas automatizadas de selección, tendencia, escenarios y datos ausentes, además de las pruebas anteriores. Pendiente revisión visual en la beta. Producción no se modifica.
+
+## v2.14.0-beta.2 · Indicadores visuales
+
+- RSI con escala 0–100 y referencias 30, 50 y 70. ADX con referencias 20 y 25 para leer fuerza sin atribuir dirección al indicador. El cierre frente a la EMA 55 se expresa como distancia porcentual en una escala centrada en cero.
+- Las tarjetas usan valores de la temporalidad seleccionada. Si falta un indicador, el panel lo indica y omite el marcador. No se cambió el motor.
+- Pasaron las cinco suites automatizadas. La revisión visual se hará en la beta. Producción no se modifica.

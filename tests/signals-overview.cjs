@@ -15,8 +15,8 @@ const fixture = {
       global: { nota: 6 }, precio: 123,
       tf: {
         '4h': {
-          nota: 6, cierre: 120, score: .2,
-          tendencia: { estado: 'agotandose', dir: 1 },
+          nota: 6, cierre: 120, score: .2, rsi: 72.5, ema55: 100,
+          tendencia: { estado: 'agotandose', dir: 1, adx: 18.5 },
           tendencia_explicada: { resumen: 'Impulso < débil' },
           escenarios: [{ tipo: 'debilita', cuando: 'Pierde soporte', entonces: 'Revisar' }],
           porques: { bloques: [] }
@@ -41,10 +41,16 @@ run(script);
   assert.match(elements.sgContenido.innerHTML, /Cierre: 120,0 USDT/);
   assert.match(elements.sgContenido.innerHTML, /Impulso &lt; débil/);
   assert.match(elements.sgContenido.innerHTML, /Pierde soporte/);
+  assert.match(elements.sgContenido.innerHTML, /72,5/);
+  assert.match(elements.sgContenido.innerHTML, /Sobrecompra/);
+  assert.match(elements.sgContenido.innerHTML, /18,5/);
+  assert.match(elements.sgContenido.innerHTML, /Fuerza baja/);
+  assert.match(elements.sgContenido.innerHTML, /\+20,00 %/);
   assert.match(elements.sgContenido.innerHTML, /¿Por qué esta lectura\?/);
   assert.match(elements.sgEstado.innerHTML, /Hora de actualización desconocida/);
   run("sgSetTf('1d')");
   assert.match(elements.sgContenido.innerHTML, /<h2>En rango<\/h2>/);
+  assert.match(elements.sgContenido.innerHTML, /Sin datos en esta temporalidad/);
   run("sgSetTf('1w')");
   assert.match(elements.sgContenido.innerHTML, /Sin datos para esta temporalidad/);
   run("sgPick('ETHUSDT')");
