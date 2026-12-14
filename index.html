@@ -6,7 +6,7 @@
   <meta http-equiv="Expires" content="0">
   <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Crypto Portfolio Tracker v2.14.0</title>
+<title>Crypto Portfolio Tracker v2.14.1-beta.1</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -227,6 +227,15 @@ tr:last-child td { border-bottom: none; }
 .sg-scenario-rule p { margin:2px 0 8px; }
 .sg-scenario-result { border-top:1px solid #dae4ea; padding-top:8px; }
 .sg-ind-meaning { display:block; margin-top:8px; color:#465765; line-height:1.45; }
+.sg-chart { margin-top:14px; }
+.sg-chart summary { cursor:pointer; font-weight:600; }
+.sg-chart p { margin-top:8px; }
+.sg-chart canvas { width:100%; height:auto; margin-top:8px; border:1px solid #e0e8ed; border-radius:6px; }
+.sg-breakout { margin:14px 0; }
+.sg-breakout h3 { font-size:16px; margin-bottom:6px; }
+.sg-breakout ul { list-style:none; margin:0; padding:0; }
+.sg-breakout li { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 0; border-bottom:1px solid #dae4ea; }
+.sg-breakout small { display:block; color:#536372; }
 </style>
 </head>
 <body>
@@ -235,7 +244,7 @@ tr:last-child td { border-bottom: none; }
     <h1>Crypto Portfolio Tracker</h1>
     <div class="header-right">
       <div class="sync-bar" id="syncBar"><span class="live-dot"></span>Conectando...</div>
-      <span style="font-size:11px;color:#aaa;font-weight:500;letter-spacing:0.03em;">v2.14.0</span>
+      <span style="font-size:11px;color:#aaa;font-weight:500;letter-spacing:0.03em;">v2.14.1-beta.1</span>
       <button class="drive-btn" id="driveBtn" onclick="handleDriveAuth()">
         <i class="ti ti-brand-google-drive"></i>
         <span id="driveBtnText">Conectar Drive</span>
@@ -440,6 +449,7 @@ tr:last-child td { border-bottom: none; }
 <script src="sync/history-merge.js"></script>
 <script src="sync/drive-journal.js"></script>
 <script src="sync/journal-workspace.js"></script>
+<script src="signals/chart.js"></script>
 <script>
 const CLIENT_ID = '906920921997-8db6mc841ls32ucitrtdavglqu64j16e.apps.googleusercontent.com';
 const BETA_CLIENT_ID = '126073387641-pl8r699niabt6g4j542dvjsroaouh2a7.apps.googleusercontent.com';
@@ -3232,6 +3242,72 @@ function sgStrategyPreview(strategy) {
   </span>`;
 }
 
+function sgBreakoutHtml(a) {
+  const checks = signalBreakoutChecks(a);
+  if (!checks.length) return '';
+  const badges = checks.map(check => {
+    const state = check.ok === true ? 'Cumple' : check.ok === false ? 'Falta' : 'Sin confirmar';
+    const tone = check.ok === true ? 'sg-g' : check.ok === false ? 'sg-r' : 'sg-n';
+    const detail = Number.isFinite(check.value)
+      ? `${sgNum(check.value, 2)} ${check.unit} · mínimo ${sgNum(check.limit)} ${check.unit}` : check.value;
+    return `<li><span>${sgEsc(check.label)}${detail ? `<small>${sgEsc(detail)}</small>` : ''}</span>
+      <strong class="sg-summary-chip ${tone}">${state}</strong></li>`;
+  }).join('');
+  return `<section class="sg-breakout" aria-label="Condiciones de ruptura">
+    <h3>¿Qué cumple la ruptura?</h3><ul>${badges}</ul>
+  </section>`;
+}
+
+function sgChartHtml(a) {
+  if (!Number.isFinite(a?.t) || !Number.isFinite(a.cierre)) return '';
+  return `<details class="card sg-chart" ontoggle="sgLoadChart(this)">
+    <summary>Ver gráfico de velas y niveles</summary>
+    <p class="small muted" data-chart-status role="status">Velas cerradas hasta la lectura del bot.</p>
+    <canvas data-chart-canvas width="960" height="290" aria-label="Velas y niveles de la señal" role="img" hidden></canvas>
+    <div class="sg-summary-items" data-chart-levels></div>
+  </details>`;
+}
+
+async function sgLoadChart(panel) {
+  if (!panel.open || panel.dataset.chartState === 'loading' || panel.dataset.chartState === 'ready') return;
+  const sym = sgSym, frame = sgTf, reading = sgData?.senales[sym]?.tf?.[frame];
+  const status = panel.querySelector('[data-chart-status]');
+  if (!reading || sgData.fuentes?.length !== 1 || sgData.fuentes[0] !== 'binance') {
+    status.textContent = 'Gráfico no disponible: la publicación no identifica a Binance como fuente única.';
+    return;
+  }
+  panel.dataset.chartState = 'loading';
+  status.textContent = 'Cargando velas de Binance…';
+  try {
+    const query = new URLSearchParams({ symbol: sym, interval: frame, limit: '80', endTime: String(reading.t) });
+    const response = await fetch('https://data-api.binance.vision/api/v3/klines?' + query);
+    if (!response.ok) throw new Error('Binance HTTP ' + response.status);
+    const data = signalChartData(await response.json(), reading, frame);
+    if (!data) throw new Error('Las velas disponibles no coinciden con la lectura publicada.');
+    if (!panel.isConnected) return;
+    const canvas = panel.querySelector('[data-chart-canvas]');
+    drawSignalChart(canvas, data);
+    canvas.hidden = false;
+    const date = new Date(reading.t + signalFrameMs[frame]).toLocaleString('es-ES', {
+      dateStyle: 'short', timeStyle: 'short'
+    });
+    status.textContent = 'Binance · Último cierre: ' + date +
+      (data.breakoutTime === null ? '' : ' · Franja morada: vela de ruptura.');
+    const legend = panel.querySelector('[data-chart-levels]');
+    for (const level of data.levels) {
+      const item = document.createElement('span');
+      item.className = 'sg-summary-chip';
+      item.style.borderColor = level.color;
+      item.textContent = level.label + ': ' + fmtPrice(level.value);
+      legend.append(item);
+    }
+    panel.dataset.chartState = 'ready';
+  } catch (error) {
+    status.textContent = 'No se pudo mostrar el gráfico. ' + error.message + ' Cierra y vuelve a abrir para reintentar.';
+    panel.dataset.chartState = 'error';
+  }
+}
+
 function sgDetalleHtml() {
   const s = sgData.senales[sgSym];
   if (!s) return '<p class="card muted">No hay activos con señales publicadas.</p>';
@@ -3249,6 +3325,8 @@ function sgDetalleHtml() {
     ${summary ? `<p>${sgEsc(summary)}</p>` : ''}
     ${sgTimeframes(s)}
     ${sgIndicators(a)}
+    ${sgChartHtml(a)}
+    ${sgBreakoutHtml(a)}
     ${sgScenarioSummary(a)}
   </section>`;
   if (!a) return overview;
@@ -3419,7 +3497,7 @@ function anDetalle(sym) {
       <span><span class="muted">EMA 55:</span> ${sgPrecio(a.ema55)}</span>
       ${z.poc ? `<span><span class="muted">POC aprox.:</span> ${sgPrecio(z.poc)}</span>` : ''}</div>`);
   }
-  return h + sgIndicators(a) + sgScenarioSummary(a) + sgCardNota(a) + sgCardTendencia(a) + sgCardEstrategia(a, sym + '|' + anTf);
+  return h + sgIndicators(a) + sgBreakoutHtml(a) + sgScenarioSummary(a) + sgCardNota(a) + sgCardTendencia(a) + sgCardEstrategia(a, sym + '|' + anTf);
 }
 
 function anRender() {

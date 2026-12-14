@@ -75,3 +75,9 @@ La prueba visual con Chromium local quedó bloqueada porque el lanzador está in
 ## v2.14.0 · Señales en producción
 
 - Publicación autorizada tras la revisión visual de beta.4. Consolida la vista de señales, las escalas de indicadores y los escenarios condicionales. Conserva el motor de señales y la sincronización de v2.13.1.
+
+## v2.14.1-beta.1 · Gráfico y condiciones de ruptura
+
+- El gráfico usa velas de Binance y termina en la vela de la lectura automática. Si el bot usó varias fuentes o el cierre no coincide, se omite el gráfico. Se muestra la EMA 55 del último cierre y, si hay lateral o ruptura, los niveles de su rango.
+- La franja morada marca la vela de ruptura. Se desglosan cierre, recorrido, volumen y cruce de medias. Cerca del umbral se conserva la incertidumbre por redondeo.
+- Pasaron las seis suites automatizadas. Queda revisar la visualización de la beta. Producción sigue en v2.14.0.

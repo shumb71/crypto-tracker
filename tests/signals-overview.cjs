@@ -36,6 +36,7 @@ const context = vm.createContext({
   fetch: async () => ({ ok: true, json: async () => fixture })
 });
 const run = source => vm.runInContext(source, context);
+run(fs.readFileSync(path.join(__dirname, '..', 'signals', 'chart.js'), 'utf8'));
 run(script);
 
 (async () => {
